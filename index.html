@@ -13,7 +13,6 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 <meta name="apple-mobile-web-app-title" content="文書・表" />
-
 <style>
   :root{
     --desk:#dfe5ec; --desk2:#cfd8e2;
@@ -41,7 +40,7 @@
     background:linear-gradient(180deg,var(--desk),var(--desk2));
     background-attachment:fixed;
     font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP","Yu Gothic UI","Yu Gothic",system-ui,sans-serif;
-    padding-bottom:calc(96px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    padding-bottom:calc(150px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
     min-height:100dvh;
   }
   button{font:inherit; cursor:pointer; border:none; background:none; color:inherit;}
@@ -137,6 +136,111 @@
   }
   .blk-list-item::before{content:"・"; font-weight:700;}
   .blk-list-item.cont::before{content:""; }
+  /* text alignment (per block) */
+  .align-left{text-align:left;}
+  .align-center{text-align:center;}
+  .align-right{text-align:right;}
+  .align-justify{text-align:justify; text-justify:inter-character; text-align-last:justify;}
+  .blk-list-item.align-center, .blk-list-item.align-right{padding-left:0; text-indent:0;}
+  body.readable .blk-list-item.align-center, body.readable .blk-list-item.align-right{padding-left:0; text-indent:0;}
+  /* image block */
+  .blk-image{display:flex;}
+  .blk-image.img-left{justify-content:flex-start;}
+  .blk-image.img-center{justify-content:center;}
+  .blk-image.img-right{justify-content:flex-end;}
+  .img-box{position:relative; flex:none; max-width:100%;}
+  .img-box img{width:100%; height:100%; display:block; border-radius:3px; background:#eef1f4;}
+  .img-zoom{
+    position:absolute; right:6px; bottom:6px; z-index:6;
+    display:flex; align-items:center; gap:2px;
+    background:rgba(23,32,43,.8); color:#fff; border-radius:999px; padding:2px;
+    box-shadow:0 2px 8px rgba(0,0,0,.3);
+  }
+  .img-zoom button{
+    width:36px; height:36px; min-height:36px; border-radius:999px;
+    font-size:21px; font-weight:800; line-height:1; color:#fff;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .img-zoom button:active{background:rgba(255,255,255,.25);}
+  .img-zoom .zoom-pct{min-width:46px; text-align:center; font-size:13px; font-weight:800; font-variant-numeric:tabular-nums;}
+  .img-editor-preview{
+    background:var(--paper); border:1px solid var(--ui-line);
+    border-radius:12px; padding:12px;
+  }
+  /* QR code block: codes side by side, name + URL under each */
+  .blk-qr{display:flex; flex-wrap:wrap; gap:2.6cqw;}
+  .blk-qr.qr-left{justify-content:flex-start;}
+  .blk-qr.qr-center{justify-content:center;}
+  .blk-qr.qr-right{justify-content:flex-end;}
+  .qr-item{flex:none; text-align:center; min-width:0; max-width:100%;}
+  /* Safety caps matching qrRowCap(): a row always fits side by side. */
+  .blk-qr[data-per-row="2"] .qr-item{max-width:46%;}
+  .blk-qr[data-per-row="3"] .qr-item{max-width:30%;}
+  .blk-qr[data-per-row="4"] .qr-item{max-width:21%;}
+  .blk-qr[data-per-row="5"] .qr-item{max-width:16%;}
+  .qr-item svg{width:100%; height:auto; display:block; background:#fff; border:1px solid #d5dde5; border-radius:3px;}
+  .qr-placeholder{
+    aspect-ratio:1; border:1.5px dashed #b6c4d2; border-radius:6px;
+    display:flex; align-items:center; justify-content:center; text-align:center;
+    color:var(--ink-sub); font-size:2.4cqw; line-height:1.6; padding:2cqw;
+  }
+  .qr-label{
+    font-size:2.62cqw; font-weight:700; line-height:1.45; margin-top:1.3cqw;
+    overflow-wrap:anywhere; white-space:pre-wrap;
+  }
+  .qr-url{
+    font-size:2.05cqw; line-height:1.45; color:var(--ink-sub); margin-top:.4cqw;
+    overflow-wrap:anywhere; word-break:break-all; padding:0 .4cqw;
+  }
+  body.readable .qr-placeholder{font-size:13px; padding:12px;}
+  body.readable .qr-label{font-size:15px; margin-top:7px;}
+  body.readable .qr-url{font-size:12.5px; margin-top:2px;}
+  .qr-editor-preview{position:relative;}
+  .qr-editor-preview .blk-qr{gap:12px;}
+  .qr-edit-item{
+    border:1.5px solid var(--ui-line); border-radius:12px;
+    padding:12px; margin-top:10px; background:var(--ui);
+  }
+  .qr-edit-head{display:flex; align-items:center; gap:6px; margin-bottom:10px;}
+  .qr-edit-head .qr-num{font-size:15px; font-weight:800; margin-right:auto;}
+  .qr-mini-btn{
+    min-height:40px; padding:0 12px; border-radius:9px;
+    border:1px solid var(--ui-line); font-size:13.5px; font-weight:700; background:var(--ui);
+  }
+  .qr-mini-btn:active{background:var(--accent-soft);}
+  .qr-mini-btn:disabled{opacity:.35;}
+  .qr-mini-btn.danger{color:var(--danger); border-color:var(--danger);}
+  .qr-mini-btn.danger:active{background:var(--danger-soft);}
+  .qr-input{
+    width:100%; height:52px; padding:0 12px; font-size:16px; color:var(--ui-text);
+    border:1.5px solid var(--ui-line); border-radius:10px; background:var(--ui);
+  }
+  .qr-input + .qr-input{margin-top:8px;}
+  .qr-input:focus{outline:none; border-color:var(--accent); background:var(--accent-soft);}
+  .qr-wide-btn{
+    width:100%; min-height:52px; border-radius:12px; margin-top:10px;
+    border:1.5px solid var(--ui-line); background:var(--ui); color:var(--ui-text);
+    font-size:15px; font-weight:800; padding:8px 12px; line-height:1.35;
+  }
+  .qr-wide-btn small{display:block; font-size:12px; font-weight:700; color:var(--ui-sub);}
+  .qr-wide-btn:active{background:var(--accent-soft);}
+  .qr-status{font-size:13px; line-height:1.6; color:var(--ui-sub); margin:8px 2px 0; overflow-wrap:anywhere;}
+  .qr-status.warn{color:var(--danger); font-weight:700;}
+  /* drag-to-reorder handle */
+  .drag-handle{
+    position:absolute; top:4px; right:4px; z-index:7;
+    width:34px; height:34px; min-height:34px; border-radius:999px;
+    background:rgba(255,255,255,.88); border:1px solid #c9d3de; color:#5b6a7a;
+    font-size:16px; line-height:1; box-shadow:0 1px 5px rgba(23,38,56,.25);
+    display:flex; align-items:center; justify-content:center;
+    touch-action:none; cursor:grab; -webkit-user-select:none; user-select:none;
+  }
+  .drag-handle:active{cursor:grabbing; background:var(--accent-soft); color:var(--accent);}
+  .frag.dragging-block{opacity:.45; outline:2px dashed var(--accent); outline-offset:1px;}
+  .frag.drop-before{box-shadow:inset 0 4px 0 var(--accent);}
+  .frag.drop-after{box-shadow:inset 0 -4px 0 var(--accent);}
+  body.block-dragging{-webkit-user-select:none; user-select:none;}
+  body.print-preview .img-zoom, body.print-preview .drag-handle{display:none;}
   body.readable .blk-heading1{font-size:24px;}
   body.readable .blk-heading2{font-size:19px; border-bottom-width:2.5px; padding-bottom:5px;}
   body.readable .blk-text, body.readable .blk-list-item{font-size:16px;}
@@ -188,14 +292,14 @@
     background:var(--ui); border-top:1px solid var(--ui-line);
     padding:10px 10px calc(10px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
   }
-  .addbar-in{max-width:860px; margin:0 auto; display:grid; grid-template-columns:repeat(4,1fr); gap:8px;}
+  .addbar-in{max-width:860px; margin:0 auto; display:grid; grid-template-columns:repeat(3,1fr); gap:7px;}
   .add-btn{
-    height:56px; border-radius:12px; border:1.5px solid var(--accent);
+    height:52px; border-radius:12px; border:1.5px solid var(--accent);
     color:var(--accent); background:var(--ui);
-    font-size:15px; font-weight:800; line-height:1.25; white-space:nowrap; padding:0 2px;
+    font-size:14.5px; font-weight:800; line-height:1.25; white-space:nowrap; padding:0 2px;
     display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px;
   }
-  @media (max-width:400px){ .add-btn{font-size:13.5px;} .add-btn small{font-size:10.5px;} }
+  @media (max-width:400px){ .add-btn{font-size:12.5px;} .add-btn small{font-size:10px;} .addbar-in{gap:5px;} }
   .add-btn small{font-size:11px; font-weight:600; color:var(--ui-sub);}
   .add-btn:active{background:var(--accent-soft);}
   .add-btn.solid{background:var(--accent); color:var(--accent-ink);}
@@ -262,10 +366,28 @@
   .tool-btn.danger{color:var(--danger); border-color:var(--danger);}
   .tool-btn.danger:active{background:var(--danger-soft);}
   .tool-label{font-size:12.5px; font-weight:700; color:var(--ui-sub); margin:18px 2px 8px;}
-  .insert-row{display:grid; grid-template-columns:repeat(4,1fr); gap:8px;}
+  .insert-row{display:grid; grid-template-columns:repeat(3,1fr); gap:7px;}
   .insert-row button{
     min-height:46px; border-radius:11px; border:1.5px dashed var(--accent);
-    color:var(--accent); font-size:14px; font-weight:800; background:var(--ui);
+    color:var(--accent); font-size:13px; font-weight:800; background:var(--ui); padding:4px 2px;
+  }
+  .align-seg{display:grid; grid-template-columns:repeat(4,1fr); gap:7px; margin:12px 0 4px;}
+  .align-seg.three{grid-template-columns:repeat(3,1fr);}
+  .align-seg button{
+    min-height:50px; border-radius:11px; border:1.5px solid var(--ui-line);
+    font-size:14px; font-weight:800; color:var(--ui-sub); background:var(--ui); padding:4px 2px; line-height:1.3;
+  }
+  .align-seg button .align-icon{display:block; font-size:17px; line-height:1.2; letter-spacing:1px;}
+  .align-seg button.on{border-color:var(--accent); background:var(--accent-soft); color:var(--accent);}
+  .size-row{display:grid; grid-template-columns:1fr auto 1fr; gap:8px; align-items:stretch; margin-top:4px;}
+  .size-row button{
+    min-height:52px; border-radius:11px; border:1.5px solid var(--accent);
+    color:var(--accent); font-size:16px; font-weight:800; background:var(--ui);
+  }
+  .size-row button:active{background:var(--accent-soft);}
+  .size-row .size-pct{
+    display:flex; align-items:center; justify-content:center; min-width:84px;
+    font-size:17px; font-weight:800; font-variant-numeric:tabular-nums;
   }
 
   /* table editor */
@@ -389,6 +511,62 @@
   .pick-ok{background:var(--accent); color:var(--accent-ink);}
   .pick-ok:disabled{opacity:.35;}
 
+  /* list -> table import */
+  .choice-grid{display:grid; gap:12px;}
+  .choice-btn{
+    text-align:left; border:1.5px solid var(--ui-line); border-radius:14px;
+    padding:16px; background:var(--ui); color:var(--ui-text);
+    display:flex; flex-direction:column; gap:6px; min-height:0;
+  }
+  .choice-btn:active{background:var(--accent-soft);}
+  .choice-btn.primary-choice{border-color:var(--accent); background:var(--accent-soft);}
+  .choice-title{font-size:18px; font-weight:800;}
+  .choice-btn.primary-choice .choice-title{color:var(--accent);}
+  .choice-desc{font-size:14px; line-height:1.65; color:var(--ui-sub);}
+  .choice-example{
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+    font-size:13.5px; line-height:1.7; background:var(--ui); color:var(--ui-text);
+    border:1px solid var(--ui-line); border-radius:9px; padding:8px 12px;
+  }
+  .import-text{
+    width:100%; min-height:150px; padding:14px; resize:vertical;
+    font-size:16px; line-height:1.7; color:var(--ui-text);
+    background:var(--ui); border:1.5px solid var(--ui-line); border-radius:12px;
+  }
+  .import-text:focus{outline:none; border-color:var(--accent);}
+  .import-opts{margin:12px 0 4px;}
+  .type-seg button:disabled{opacity:.38;}
+  .import-meta{font-size:14px; color:var(--ui-sub); margin:12px 2px 8px;}
+  .import-meta b{color:var(--accent); font-size:15.5px;}
+  .import-empty{
+    border:1.5px dashed var(--ui-line); border-radius:12px; padding:22px 16px;
+    text-align:center; color:var(--ui-sub); font-size:14.5px; line-height:1.7; margin-top:14px;
+  }
+  .preview-wrap{border:1px solid var(--ui-line); border-radius:11px; overflow:hidden;}
+  table.preview-table{border-collapse:collapse; width:100%; table-layout:fixed; font-size:14.5px; line-height:1.5;}
+  table.preview-table td, table.preview-table th{
+    border-bottom:1px solid var(--ui-line); border-right:1px solid var(--ui-line);
+    padding:8px 10px; overflow-wrap:anywhere; white-space:pre-wrap;
+    text-align:left; font-weight:400; vertical-align:top;
+  }
+  table.preview-table td:last-child, table.preview-table th:last-child{border-right:none;}
+  table.preview-table tr:last-child td{border-bottom:none;}
+  table.preview-table th{background:var(--tbl-head); color:var(--ink); font-weight:700; text-align:center;}
+  table.preview-table td.num{text-align:right; font-variant-numeric:tabular-nums;}
+  table.preview-table td.total{background:var(--accent-soft); font-weight:800;}
+  table.preview-table td.total:first-child{color:var(--accent);}
+  .warn-banner{
+    background:var(--danger-soft); color:var(--danger); border-radius:11px;
+    padding:11px 13px; font-size:14px; font-weight:700; line-height:1.6; margin:0 0 12px;
+  }
+  .import-open-btn{
+    width:100%; min-height:56px; border-radius:12px; border:1.5px dashed var(--accent);
+    color:var(--accent); font-size:16px; font-weight:800; background:var(--ui);
+    padding:8px 12px; line-height:1.35;
+  }
+  .import-open-btn small{display:block; font-size:12px; font-weight:700; color:var(--ui-sub);}
+  .import-open-btn:active{background:var(--accent-soft);}
+
   /* modal */
   .modal-wrap{
     position:fixed; inset:0; z-index:60; display:none;
@@ -416,7 +594,7 @@
   .modal-btns button.danger{background:var(--danger); border-color:var(--danger); color:#fff;}
 
   .toast{
-    position:fixed; left:50%; bottom:calc(112px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    position:fixed; left:50%; bottom:calc(146px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
     transform:translate(-50%,16px); z-index:70;
     background:#17202b; color:#fff; font-size:14.5px; font-weight:700;
     padding:12px 18px; border-radius:999px; box-shadow:0 8px 24px rgba(0,0,0,.35);
@@ -441,7 +619,7 @@
   @media print{
     @page{size:A4 portrait; margin:0;}
     body{background:#fff; padding:0 !important;}
-    .toolbar,.addbar,.hint,.print-bar,.backdrop,.sheet,.modal-wrap,.toast,.measure{display:none !important;}
+    .toolbar,.addbar,.hint,.print-bar,.backdrop,.sheet,.modal-wrap,.toast,.measure,.img-zoom,.drag-handle{display:none !important;}
     .pages{padding:0; gap:0; display:block;}
     .page{
       width:210mm; height:297mm; aspect-ratio:auto; overflow:hidden;
@@ -459,6 +637,11 @@
     table.blk-table{font-size:11pt;}
     table.blk-table td, table.blk-table th{border-width:.35mm; padding:2.2mm 2.6mm;}
     table.blk-table td.calc::after{display:none;}
+    .blk-qr{gap:5mm;}
+    .qr-item svg{border:none;}
+    .qr-placeholder{font-size:10pt; padding:4mm;}
+    .qr-label{font-size:11pt; margin-top:2mm;}
+    .qr-url{font-size:8.5pt; margin-top:.8mm;}
     .guide{display:none;}
     *{-webkit-print-color-adjust:exact; print-color-adjust:exact;}
   }
@@ -488,7 +671,7 @@
   <button class="tb-btn primary" id="exitPrintBtn" type="button">編集に戻る</button>
 </div>
 
-<p class="hint"><b>ブロックをタップ</b>すると大きく編集できます。文章と表は上から順に積み上がるので、重なって崩れることはありません。表の計算は、結果を入れたいセルを選んで<b>関数と対象セルをタップで選ぶだけ</b>です。式を書く必要はありません。</p>
+<p class="hint"><b>ブロックをタップ</b>すると大きく編集できます。文字は左寄せ・中央・右寄せ・均等割付に切り替えられます。文章・表・画像・QRコードは上から順に積み上がるので重なって崩れず、順番はブロック右上の<b>ドラッグ用ボタンを引っ張って</b>入れ替えられます。画像は「＋画像」からファイル選択・カメラ撮影で貼れて、画像の上の<b>＋−</b>で大きさを調整できます。URLは「＋QRコード」でQRコードにして貼れます。もう一度押すと横に並び、個数に合わせて自動で縮小します。各QRの下に名前とURLが付きます。</p>
 
 <main class="pages" id="pages" aria-label="文書ページ"></main>
 
@@ -497,9 +680,14 @@
     <button class="add-btn" type="button" data-add="heading">＋ 見出し<small>タイトル・章</small></button>
     <button class="add-btn" type="button" data-add="text">＋ 本文<small>文章</small></button>
     <button class="add-btn" type="button" data-add="list">＋ 箇条書き<small>1行1項目</small></button>
+    <button class="add-btn" type="button" data-add="image">＋ 画像<small>写真・撮影</small></button>
+    <button class="add-btn" type="button" data-add="qr">＋ QRコード<small>URLを貼る</small></button>
     <button class="add-btn solid" type="button" data-add="table">＋ 表<small>計算できる</small></button>
   </div>
 </nav>
+
+<input type="file" id="imageFileInput" accept="image/*" aria-label="画像ファイルを選ぶ" hidden>
+<input type="file" id="imageCameraInput" accept="image/*" capture="environment" aria-label="カメラで撮影する" hidden>
 
 <div class="backdrop" id="backdrop"></div>
 
@@ -530,6 +718,9 @@
   var editingId = null;
   var selCell = { r:1, c:0 }; // selected cell in table editor
   var calcPick = null; // {blockId, target:{r,c}, type, picks:[[r,c],...]} while choosing a calculation
+  var tableFlow = null; // {stage:'choose'|'import', afterId, returnId, replaceId, fromChoose, text, headerChoice, addTotal}
+  var imageFlow = null; // {afterId, returnId, replaceId} while choosing / picking an image
+  var suppressClickUntil = 0;
   var history = [];
 
   var pagesEl = document.getElementById("pages");
@@ -542,6 +733,7 @@
   var undoBtn = document.getElementById("undoBtn");
   var toastEl = document.getElementById("toast");
   var toastTimer = null;
+  var doneBtn = document.getElementById("doneBtn");
 
   function esc(s){
     return String(s == null ? "" : s)
@@ -562,17 +754,437 @@
     for (var i=0;i<state.blocks.length;i++) if (state.blocks[i].id===id) return i;
     return -1;
   }
+  // Alignment per block; blocks saved before this feature keep their old look.
+  function alignOf(b){
+    if (b.align === "left" || b.align === "center" || b.align === "right" || b.align === "justify")
+      return b.align;
+    if (b.type === "heading") return b.level === 2 ? "left" : "center";
+    if (b.type === "text") return "justify";
+    if (b.type === "image" || b.type === "qr") return "center";
+    return "left";
+  }
+  function imageRatio(b){ // height / width
+    return (b.w > 0 && b.h > 0) ? b.h / b.w : 0.75;
+  }
+  // Largest width (% of the text width) that still fits one A4 page tall.
+  function maxImagePct(b){
+    var cap = Math.floor(145 / imageRatio(b));
+    return Math.max(15, Math.min(100, cap));
+  }
+  function imagePct(b){
+    var p = typeof b.widthPct === "number" ? b.widthPct : 100;
+    return Math.max(15, Math.min(maxImagePct(b), Math.round(p)));
+  }
+  // Returns true when the size actually changed.
+  function adjustImageSize(b, dir){
+    var cur = imagePct(b), max = maxImagePct(b);
+    var next = dir > 0 ? Math.min(max, cur + 10) : Math.max(15, cur - 10);
+    if (next === cur){
+      toast(dir > 0
+        ? (max >= 100 ? "これ以上大きくできません（用紙幅いっぱいです）"
+                      : "これ以上大きくできません（1ページに収まる最大です）")
+        : "これ以上小さくできません");
+      return false;
+    }
+    b.widthPct = next;
+    return true;
+  }
+
+  /* ---------------- QR code blocks ----------------
+     A block holds one or more {label, url} items. The codes sit side by
+     side (wrapping to the next row), each with its name and URL printed
+     underneath so it is clear which code leads where. Generation happens
+     entirely in the app (encoder below), so it works offline and the
+     codes print / save to PDF as crisp vector shapes. */
+  var QR_MAX_BYTES = 213; // version 10, EC level M, byte mode
+  function qrPct(b){ // the size the user asked for (stored value)
+    var p = typeof b.qrPct === "number" ? b.qrPct : 30;
+    return Math.max(16, Math.min(64, Math.round(p)));
+  }
+  function qrCount(b){
+    return (b.items && b.items.length) ? b.items.length : 1;
+  }
+  // How many codes share one row. Up to 4 codes always stay in a single
+  // row (shrinking to fit); 5 or more wrap explicitly, at least 3 per row.
+  function qrPerRow(b){
+    var n = qrCount(b);
+    if (n <= 4) return n;
+    var bySize = Math.floor(103 / (qrPct(b) + 3));
+    return Math.min(n, Math.max(3, bySize));
+  }
+  // Largest width (%) one code may take in a row of perRow codes, leaving
+  // room for the gaps: 2 -> 46%, 3 -> 30%, 4 -> 21%, 5 -> 16%.
+  function qrRowCap(perRow){
+    if (perRow <= 1) return 64;
+    return Math.floor((96 - 3 * (perRow - 1)) / perRow);
+  }
+  // The width actually drawn: the stored size, capped so the row of codes
+  // always fits side by side even if an old document stored a big size.
+  function qrEffectivePct(b){
+    return Math.min(qrPct(b), qrRowCap(qrPerRow(b)));
+  }
+  function qrItemFilled(item){
+    return !!(String(item.label || "").trim() || String(item.url || "").trim());
+  }
+  // Returns true when the size actually changed.
+  function adjustQrSize(b, dir){
+    var cur = qrEffectivePct(b);
+    var max = qrRowCap(qrPerRow(b));
+    var min = Math.min(16, max);
+    var next = dir > 0 ? Math.min(max, cur + 2) : Math.max(min, cur - 2);
+    if (next === cur){
+      toast(dir > 0
+        ? (qrCount(b) > 1
+            ? "これ以上大きくすると横並びが崩れるので、ここまでです"
+            : "これ以上大きくできません")
+        : "これ以上小さくできません");
+      return false;
+    }
+    b.qrPct = next;
+    return true;
+  }
+  // What the QR code actually encodes: "example.com" gets https:// added.
+  function qrContentUrl(raw){
+    var u = String(raw == null ? "" : raw).trim();
+    if (!u) return "";
+    if (/^[a-zA-Z][a-zA-Z0-9+.\-]*:/.test(u)) return u;
+    if (u.indexOf("//") === 0) return "https:" + u;
+    return "https://" + u;
+  }
+  function qrHostname(content){
+    var m = /^[a-zA-Z][a-zA-Z0-9+.\-]*:\/\/(?:[^@\/?#]*@)?([^\/:?#]+)/.exec(content || "");
+    if (!m) return "";
+    return m[1].replace(/^www\./i, "");
+  }
+  // "empty" | "invalid" | "toolong" | "ok"
+  function qrItemState(item){
+    var raw = String(item.url || "").trim();
+    if (!raw) return "empty";
+    if (/\s/.test(raw)) return "invalid";
+    var content = qrContentUrl(raw);
+    if (/^https?:\/\/($|[/?#])/.test(content)) return "invalid";
+    if (qrUtf8Bytes(content).length > QR_MAX_BYTES) return "toolong";
+    return "ok";
+  }
+  function qrDisplayLabel(item){
+    var label = String(item.label || "").trim();
+    if (label) return label;
+    return qrHostname(qrContentUrl(item.url)) || "QRコード";
+  }
+  var qrSvgCache = {};
+  function qrSvg(content, label){
+    if (qrSvgCache[content]) return qrSvgCache[content];
+    var matrix = qrEncodeMatrix(content);
+    if (!matrix) return null;
+    var size = matrix.length, d = "";
+    for (var y=0;y<size;y++){
+      var x = 0;
+      while (x < size){
+        if (!matrix[y][x]){ x++; continue; }
+        var start = x;
+        while (x < size && matrix[y][x]) x++;
+        d += "M" + start + " " + y + "h" + (x-start) + "v1h" + (start-x) + "z";
+      }
+    }
+    var svg = '<svg viewBox="-4 -4 ' + (size+8) + " " + (size+8) +
+      '" role="img" aria-label="QRコード（' + esc(label) + '）">' +
+      '<rect x="-4" y="-4" width="' + (size+8) + '" height="' + (size+8) + '" fill="#ffffff"/>' +
+      '<path d="' + d + '" fill="#000000" shape-rendering="crispEdges"/></svg>';
+    if (Object.keys(qrSvgCache).length > 200) qrSvgCache = {};
+    qrSvgCache[content] = svg;
+    return svg;
+  }
+  function qrItemHTML(item, pct){
+    var state = qrItemState(item);
+    var content = qrContentUrl(item.url);
+    var label = qrDisplayLabel(item);
+    var code;
+    if (state === "ok"){
+      code = qrSvg(content, label) ||
+        '<div class="qr-placeholder">QRコードを<br>作れませんでした</div>';
+    } else if (state === "empty"){
+      code = '<div class="qr-placeholder">URLを入力すると<br>QRコードが出ます</div>';
+    } else if (state === "toolong"){
+      code = '<div class="qr-placeholder">URLが長すぎて<br>QRコードにできません</div>';
+    } else {
+      code = '<div class="qr-placeholder">URLを確認して<br>ください</div>';
+    }
+    return '<div class="qr-item" style="width:' + pct + '%">' + code +
+      '<div class="qr-label">' + esc(label) + "</div>" +
+      (content ? '<div class="qr-url">' + esc(content) + "</div>" : "") +
+      "</div>";
+  }
+  function qrRowHTML(b, items){
+    return '<div class="blk-qr qr-' + alignOf(b) + '" data-per-row="' + qrPerRow(b) + '">' +
+      items.map(function(item){ return qrItemHTML(item, qrEffectivePct(b)); }).join("") + "</div>";
+  }
+
+  /* QR-ENCODER-START: byte mode, error-correction level M, versions 1-10
+     (up to 213 bytes). Returns rows of 0/1, or null when too long. */
+  var QR_M_BLOCKS = [ /* [ecPerBlock, [[blockCount, dataCodewordsPerBlock], ...]] */
+    [10, [[1,16]]], [16, [[1,28]]], [26, [[1,44]]], [18, [[2,32]]],
+    [24, [[2,43]]], [16, [[4,27]]], [18, [[4,31]]], [22, [[2,38],[2,39]]],
+    [22, [[3,36],[2,37]]], [26, [[4,43],[1,44]]]
+  ];
+  var QR_ALIGN_CENTERS = [null, [6,18], [6,22], [6,26], [6,30], [6,34],
+    [6,22,38], [6,24,42], [6,26,46], [6,28,50]];
+  var QR_REMAINDER_BITS = [0,7,7,7,7,7,0,0,0,0];
+  var QR_GF_EXP = [], QR_GF_LOG = [];
+  (function(){
+    var x = 1, i;
+    for (i=0;i<255;i++){ QR_GF_EXP[i]=x; QR_GF_LOG[x]=i; x <<= 1; if (x & 0x100) x ^= 0x11d; }
+    for (i=255;i<512;i++) QR_GF_EXP[i] = QR_GF_EXP[i-255];
+  })();
+  function qrGfMul(a,b){ return (a && b) ? QR_GF_EXP[QR_GF_LOG[a]+QR_GF_LOG[b]] : 0; }
+  function qrRsGenerator(degree){
+    var poly = [1], i, j;
+    for (i=0;i<degree;i++){
+      var next = [];
+      for (j=0;j<=poly.length;j++){
+        var v = 0;
+        if (j < poly.length) v ^= qrGfMul(poly[j], QR_GF_EXP[i]);
+        if (j > 0) v ^= poly[j-1];
+        next[j] = v;
+      }
+      poly = next;
+    }
+    return poly;
+  }
+  function qrRsRemainder(data, gen){
+    var degree = gen.length - 1, rem = [], i;
+    for (i=0;i<degree;i++) rem.push(0);
+    data.forEach(function(b){
+      var factor = b ^ rem.shift();
+      rem.push(0);
+      for (var j=0;j<degree;j++) rem[j] ^= qrGfMul(gen[degree-1-j], factor);
+    });
+    return rem;
+  }
+  function qrUtf8Bytes(str){
+    var bytes = [], i, cp;
+    for (i=0;i<str.length;i++){
+      cp = str.charCodeAt(i);
+      if (cp >= 0xd800 && cp <= 0xdbff && i+1 < str.length){
+        var lo = str.charCodeAt(i+1);
+        if (lo >= 0xdc00 && lo <= 0xdfff){
+          cp = 0x10000 + ((cp - 0xd800) << 10) + (lo - 0xdc00);
+          i++;
+        }
+      }
+      if (cp < 0x80) bytes.push(cp);
+      else if (cp < 0x800) bytes.push(0xc0|(cp>>6), 0x80|(cp&0x3f));
+      else if (cp < 0x10000) bytes.push(0xe0|(cp>>12), 0x80|((cp>>6)&0x3f), 0x80|(cp&0x3f));
+      else bytes.push(0xf0|(cp>>18), 0x80|((cp>>12)&0x3f), 0x80|((cp>>6)&0x3f), 0x80|(cp&0x3f));
+    }
+    return bytes;
+  }
+  function qrInterleavedCodewords(bytes, version){
+    var spec = QR_M_BLOCKS[version-1], ecLen = spec[0], totalData = 0;
+    spec[1].forEach(function(g){ totalData += g[0]*g[1]; });
+    var bits = [];
+    function push(val, len){ for (var i=len-1;i>=0;i--) bits.push((val>>>i)&1); }
+    push(0x4, 4);                                 /* byte mode */
+    push(bytes.length, version >= 10 ? 16 : 8);   /* character count */
+    bytes.forEach(function(b){ push(b, 8); });
+    var capBits = totalData * 8;
+    if (bits.length > capBits) return null;
+    var term = Math.min(4, capBits - bits.length), i, j;
+    for (i=0;i<term;i++) bits.push(0);
+    while (bits.length % 8) bits.push(0);
+    var pad = [0xec, 0x11], pi = 0;
+    while (bits.length < capBits) push(pad[pi++ % 2], 8);
+    var data = [];
+    for (i=0;i<bits.length;i+=8){
+      var v = 0;
+      for (j=0;j<8;j++) v = (v<<1) | bits[i+j];
+      data.push(v);
+    }
+    var gen = qrRsGenerator(ecLen), blocks = [], pos = 0;
+    spec[1].forEach(function(g){
+      for (var k=0;k<g[0];k++){
+        var block = data.slice(pos, pos+g[1]); pos += g[1];
+        blocks.push({ data:block, ec:qrRsRemainder(block, gen) });
+      }
+    });
+    var out = [], maxData = 0;
+    blocks.forEach(function(b){ maxData = Math.max(maxData, b.data.length); });
+    for (i=0;i<maxData;i++)
+      blocks.forEach(function(b){ if (i < b.data.length) out.push(b.data[i]); });
+    for (i=0;i<ecLen;i++)
+      blocks.forEach(function(b){ out.push(b.ec[i]); });
+    return out;
+  }
+  function qrEncodeMatrix(text){
+    var bytes = qrUtf8Bytes(text), version = 0, v;
+    for (v=1; v<=10; v++){
+      var spec = QR_M_BLOCKS[v-1], totalData = 0;
+      spec[1].forEach(function(g){ totalData += g[0]*g[1]; });
+      if (4 + (v >= 10 ? 16 : 8) + bytes.length*8 <= totalData*8){ version = v; break; }
+    }
+    if (!version) return null;
+    var codewords = qrInterleavedCodewords(bytes, version);
+    if (!codewords) return null;
+    var bits = [];
+    codewords.forEach(function(cw){ for (var i=7;i>=0;i--) bits.push((cw>>>i)&1); });
+    for (var r=0;r<QR_REMAINDER_BITS[version-1];r++) bits.push(0);
+
+    var size = 17 + 4*version, mod = [], fn = [], x, y;
+    for (y=0;y<size;y++){
+      var mrow = [], frow = [];
+      for (x=0;x<size;x++){ mrow.push(0); frow.push(false); }
+      mod.push(mrow); fn.push(frow);
+    }
+    function setFn(mx, my, val){ mod[my][mx] = val; fn[my][mx] = true; }
+    var i, j;
+    for (i=0;i<size;i++){ setFn(6, i, i%2===0?1:0); setFn(i, 6, i%2===0?1:0); } /* timing */
+    [[3,3],[size-4,3],[3,size-4]].forEach(function(c){      /* finder patterns */
+      for (var dy=-4;dy<=4;dy++) for (var dx=-4;dx<=4;dx++){
+        var xx = c[0]+dx, yy = c[1]+dy;
+        if (xx<0||yy<0||xx>=size||yy>=size) continue;
+        var d = Math.max(Math.abs(dx), Math.abs(dy));
+        setFn(xx, yy, (d===2||d===4) ? 0 : 1);
+      }
+    });
+    var centers = QR_ALIGN_CENTERS[version-1];              /* alignment patterns */
+    if (centers){
+      centers.forEach(function(cy){
+        centers.forEach(function(cx){
+          var first = centers[0], last = centers[centers.length-1];
+          if ((cx===first && cy===first) || (cx===last && cy===first) ||
+              (cx===first && cy===last)) return;
+          for (var dy=-2;dy<=2;dy++) for (var dx=-2;dx<=2;dx++)
+            setFn(cx+dx, cy+dy, Math.max(Math.abs(dx),Math.abs(dy))===1 ? 0 : 1);
+        });
+      });
+    }
+    for (i=0;i<9;i++){ if (!fn[8][i]) setFn(i,8,0); if (!fn[i][8]) setFn(8,i,0); }
+    for (i=0;i<8;i++){ setFn(size-1-i,8,0); setFn(8,size-1-i,0); }
+    setFn(8, size-8, 1);                                    /* dark module */
+    if (version >= 7){                                      /* version info */
+      var rem = version;
+      for (i=0;i<12;i++) rem = (rem<<1) ^ (((rem>>>11)&1) * 0x1f25);
+      var vbits = (version<<12) | (rem & 0xfff);
+      for (i=0;i<18;i++){
+        var bit = (vbits>>>i)&1;
+        setFn(Math.floor(i/3), i%3+size-11, bit);
+        setFn(i%3+size-11, Math.floor(i/3), bit);
+      }
+    }
+    var isData = [];
+    for (y=0;y<size;y++){
+      var drow = [];
+      for (x=0;x<size;x++) drow.push(false);
+      isData.push(drow);
+    }
+    var bi = 0;                                             /* data placement */
+    for (var right=size-1; right>=1; right-=2){
+      if (right===6) right=5;
+      for (var vert=0;vert<size;vert++){
+        for (j=0;j<2;j++){
+          var dx2 = right-j;
+          var upward = ((right+1)&2)===0;
+          var dy2 = upward ? size-1-vert : vert;
+          if (!fn[dy2][dx2]){
+            mod[dy2][dx2] = bi < bits.length ? bits[bi++] : 0;
+            isData[dy2][dx2] = true;
+          }
+        }
+      }
+    }
+    function maskBit(mask, row, col){
+      switch(mask){
+        case 0: return (row+col)%2===0;
+        case 1: return row%2===0;
+        case 2: return col%3===0;
+        case 3: return (row+col)%3===0;
+        case 4: return (Math.floor(row/2)+Math.floor(col/3))%2===0;
+        case 5: return ((row*col)%2)+((row*col)%3)===0;
+        case 6: return (((row*col)%2)+((row*col)%3))%2===0;
+        default: return (((row+col)%2)+((row*col)%3))%2===0;
+      }
+    }
+    function drawFormat(m, mask){
+      var data = mask, rem2 = data, a;  /* EC level M indicator bits are 00 */
+      for (a=0;a<10;a++) rem2 = (rem2<<1) ^ (((rem2>>>9)&1) * 0x537);
+      var fbits = ((data<<10) | (rem2 & 0x3ff)) ^ 0x5412;
+      function bit(i2){ return (fbits>>>i2)&1; }
+      for (a=0;a<=5;a++) m[a][8] = bit(a);
+      m[7][8] = bit(6); m[8][8] = bit(7); m[8][7] = bit(8);
+      for (a=9;a<15;a++) m[8][14-a] = bit(a);
+      for (a=0;a<8;a++) m[8][size-1-a] = bit(a);
+      for (a=8;a<15;a++) m[size-15+a][8] = bit(a);
+      m[size-8][8] = 1;
+    }
+    function penalty(m){
+      var score = 0, row, col, run, color;
+      for (row=0;row<size;row++){                           /* runs */
+        run=1; color=m[row][0];
+        for (col=1;col<size;col++){
+          if (m[row][col]===color) run++;
+          else { if (run>=5) score += 3+(run-5); run=1; color=m[row][col]; }
+        }
+        if (run>=5) score += 3+(run-5);
+      }
+      for (col=0;col<size;col++){
+        run=1; color=m[0][col];
+        for (row=1;row<size;row++){
+          if (m[row][col]===color) run++;
+          else { if (run>=5) score += 3+(run-5); run=1; color=m[row][col]; }
+        }
+        if (run>=5) score += 3+(run-5);
+      }
+      for (row=0;row<size-1;row++) for (col=0;col<size-1;col++)  /* 2x2 blocks */
+        if (m[row][col]===m[row][col+1] && m[row][col]===m[row+1][col] &&
+            m[row][col]===m[row+1][col+1]) score += 3;
+      var patA = [1,0,1,1,1,0,1,0,0,0,0], patB = [0,0,0,0,1,0,1,1,1,0,1];
+      function matches(arr, off, pat){
+        for (var k=0;k<11;k++) if (arr[off+k]!==pat[k]) return false;
+        return true;
+      }
+      for (row=0;row<size;row++) for (col=0;col+11<=size;col++)
+        if (matches(m[row],col,patA) || matches(m[row],col,patB)) score += 40;
+      for (col=0;col<size;col++){
+        var column = [];
+        for (row=0;row<size;row++) column.push(m[row][col]);
+        for (row=0;row+11<=size;row++)
+          if (matches(column,row,patA) || matches(column,row,patB)) score += 40;
+      }
+      var dark = 0;
+      m.forEach(function(mrow){ mrow.forEach(function(val){ dark += val; }); });
+      var total = size*size;
+      var k2 = Math.ceil(Math.abs(dark*20 - total*10)/total) - 1;
+      return score + Math.max(0,k2) * 10;
+    }
+    var best = null, bestScore = Infinity;
+    for (var mask=0;mask<8;mask++){
+      var cand = mod.map(function(mrow, row){
+        return mrow.map(function(val, col){
+          return (isData[row][col] && maskBit(mask,row,col)) ? val^1 : val;
+        });
+      });
+      drawFormat(cand, mask);
+      var s = penalty(cand);
+      if (s < bestScore){ bestScore = s; best = cand; }
+    }
+    return best;
+  }
+  /* QR-ENCODER-END */
 
   /* ---------------- persistence ---------------- */
-  var saveTimer = null;
+  var saveTimer = null, saveWarned = false;
   function save(){
     clearTimeout(saveTimer);
     saveTimer = setTimeout(function(){
       try{
         localStorage.setItem(STORE_KEY, JSON.stringify(state));
         document.getElementById("saveInfo").textContent = "この端末に自動保存済み";
+        saveWarned = false;
       }catch(e){
-        document.getElementById("saveInfo").textContent = "保存できませんでした";
+        document.getElementById("saveInfo").textContent = "保存できませんでした（容量不足）";
+        if (!saveWarned){
+          saveWarned = true;
+          toast("端末内の保存容量が足りません。画像を減らすか小さくしてください");
+        }
       }
     }, 250);
   }
@@ -583,8 +1195,43 @@
       var data = JSON.parse(raw);
       if (data && Array.isArray(data.blocks)){
         state.title = typeof data.title === "string" ? data.title : "";
-        state.blocks = data.blocks.filter(function(b){ return b && b.type; });
-        state.blocks.forEach(function(b){ if (b.type === "table") migrateCalcs(b); });
+        state.blocks = data.blocks.filter(function(b){
+          if (!b || !b.type) return false;
+          if (b.type === "image")
+            return typeof b.src === "string" && b.src.indexOf("data:image/") === 0;
+          return true;
+        });
+        state.blocks.forEach(function(b){
+          if (b.type === "table") migrateCalcs(b);
+          if (b.type === "qr"){
+            var items = Array.isArray(b.items) ? b.items : [];
+            b.items = items.filter(function(it){ return it && typeof it === "object"; })
+              .map(function(it){
+                return { label:typeof it.label === "string" ? it.label : "",
+                         url:typeof it.url === "string" ? it.url : "" };
+              });
+            if (!b.items.length) b.items = [{label:"", url:""}];
+          }
+        });
+        // Documents made by pressing "+QRコード" again hold each code in
+        // its own block, stacked vertically. Merge neighbouring QR blocks
+        // into one so the codes sit side by side, as intended. Blocks the
+        // user explicitly split apart (qrStacked) are left alone.
+        var merged = [], didMerge = false;
+        state.blocks.forEach(function(b){
+          var prev = merged[merged.length - 1];
+          if (b.type === "qr" && prev && prev.type === "qr" &&
+              !b.qrStacked && !prev.qrStacked){
+            var combined = prev.items.concat(b.items);
+            var filled = combined.filter(qrItemFilled);
+            prev.items = filled.length ? filled : [{label:"", url:""}];
+            didMerge = true;
+          } else {
+            merged.push(b);
+          }
+        });
+        state.blocks = merged;
+        if (didMerge) save();
       }
     }catch(e){ /* start blank */ }
   }
@@ -593,6 +1240,12 @@
   function pushHistory(){
     history.push(JSON.stringify(state));
     if (history.length > 60) history.shift();
+    // Image blocks make snapshots large; cap the total kept in memory.
+    var total = 0;
+    for (var i=history.length-1;i>=0;i--){
+      total += history[i].length;
+      if (total > 9000000 && i > 0){ history.splice(0, i); break; }
+    }
     undoBtn.disabled = false;
   }
   undoBtn.addEventListener("click", function(){
@@ -963,6 +1616,19 @@
   // A fragment is the smallest piece that can move to the next page.
   function makeFragments(block){
     var frags = [];
+    if (block.type === "image"){
+      frags.push({block:block, kind:"image", first:true});
+      return frags;
+    }
+    if (block.type === "qr"){
+      var items = (block.items && block.items.length) ? block.items : [{label:"", url:""}];
+      var perRow = qrPerRow(block);
+      for (var qi=0; qi<items.length; qi+=perRow){
+        frags.push({block:block, kind:"qrrow", items:items.slice(qi, qi+perRow),
+                    first:qi===0});
+      }
+      return frags;
+    }
     if (block.type === "table"){
       var evaluated = evalTable(block);
       for (var r=0;r<block.rows.length;r++){
@@ -987,8 +1653,25 @@
     return frags;
   }
 
+  function imgBoxHTML(b){
+    var pct = imagePct(b);
+    return '<div class="img-box" style="width:' + pct + "%;aspect-ratio:" +
+      (b.w > 0 ? b.w : 4) + "/" + (b.h > 0 ? b.h : 3) + '">' +
+      '<img src="' + b.src + '" alt="貼り付けた画像">' +
+      '<div class="img-zoom">' +
+        '<button type="button" data-zoom="-1" data-img-id="' + b.id + '" aria-label="画像を小さくする">−</button>' +
+        '<span class="zoom-pct">' + pct + "%</span>" +
+        '<button type="button" data-zoom="1" data-img-id="' + b.id + '" aria-label="画像を大きくする">＋</button>' +
+      "</div></div>";
+  }
   function fragHTML(f){
     var b = f.block;
+    if (f.kind === "image"){
+      return '<div class="blk-image img-' + alignOf(b) + '">' + imgBoxHTML(b) + "</div>";
+    }
+    if (f.kind === "qrrow"){
+      return qrRowHTML(b, f.items);
+    }
     if (f.kind === "tablerow"){
       if (f.row < 0) return '<table class="blk-table"><tr><td class="empty-note">（空の表）</td></tr></table>';
       var isHead = b.header && f.row === 0;
@@ -1005,14 +1688,14 @@
     }
     if (f.kind === "listitem"){
       var emptyL = f.text.trim() === "";
-      return '<p class="blk-list-item'+(f.cont?" cont":"")+'">'+
+      return '<p class="blk-list-item align-' + alignOf(b) + (f.cont?" cont":"")+'">'+
         (emptyL ? '<span class="empty-note">（空の項目）</span>' : esc(f.text))+"</p>";
     }
     // para
     var cls = b.type === "heading" ? (b.level === 2 ? "blk-heading2" : "blk-heading1") : "blk-text";
     var empty = f.text.trim() === "";
     var placeholder = b.type === "heading" ? "（空の見出し）" : "（空の本文）";
-    return '<p class="'+cls+'">'+(empty ? '<span class="empty-note">'+placeholder+"</span>" : esc(f.text))+"</p>";
+    return '<p class="'+cls+" align-"+alignOf(b)+'">'+(empty ? '<span class="empty-note">'+placeholder+"</span>" : esc(f.text))+"</p>";
   }
 
   function pageWidthPx(){
@@ -1097,7 +1780,7 @@
       pagesEl.innerHTML =
         '<div class="page"><div class="page-inner">' +
         '<div class="guide"><b>まだ何も書かれていません</b><br>' +
-        '下のボタンから、見出し・本文・箇条書き・表を<br>上から順に積んでいきます。<br>' +
+        '下のボタンから、見出し・本文・箇条書き・画像・QRコード・表を<br>上から順に積んでいきます。<br>' +
         '書いたブロックはタップすると大きく編集できます。</div>' +
         '</div><div class="page-num">1 / 1</div></div>';
       return;
@@ -1107,7 +1790,10 @@
     pages.forEach(function(frags, pi){
       html += '<div class="page"><div class="page-inner">';
       frags.forEach(function(f){
-        html += '<div class="frag'+(f._gap?" gap":"")+'" role="button" tabindex="0" data-block="'+f.block.id+'" aria-label="ブロックを編集">'+fragHTML(f)+"</div>";
+        var handle = f.first
+          ? '<button type="button" class="drag-handle" data-drag-id="'+f.block.id+'" aria-label="ドラッグして順番を変える" title="ドラッグして順番を変える">⠿</button>'
+          : "";
+        html += '<div class="frag'+(f._gap?" gap":"")+'" role="button" tabindex="0" data-block="'+f.block.id+'" aria-label="ブロックを編集">'+fragHTML(f)+handle+"</div>";
       });
       html += '</div><div class="page-num">'+(pi+1)+" / "+total+"</div></div>";
     });
@@ -1117,6 +1803,7 @@
     Array.prototype.forEach.call(nodes, function(node){
       node.addEventListener("click", function(){
         if (document.body.classList.contains("print-preview")) return;
+        if (Date.now() < suppressClickUntil) return;
         openEditor(node.getAttribute("data-block"));
       });
       node.addEventListener("keydown", function(e){
@@ -1126,23 +1813,187 @@
         }
       });
     });
+    attachPageControls();
+  }
+
+  // Image ＋− overlay + drag-to-reorder handles on the page.
+  function attachPageControls(){
+    Array.prototype.forEach.call(pagesEl.querySelectorAll("[data-zoom]"), function(btn){
+      btn.addEventListener("click", function(e){
+        e.stopPropagation();
+        var b = blockById(btn.getAttribute("data-img-id"));
+        if (!b) return;
+        if (adjustImageSize(b, parseInt(btn.getAttribute("data-zoom"),10))){
+          render(); save();
+        }
+      });
+    });
+    Array.prototype.forEach.call(pagesEl.querySelectorAll(".drag-handle"), function(handle){
+      handle.addEventListener("click", function(e){ e.stopPropagation(); });
+      handle.addEventListener("pointerdown", function(e){ startBlockDrag(e, handle); });
+    });
+  }
+
+  function startBlockDrag(e, handle){
+    if (document.body.classList.contains("print-preview")) return;
+    var id = handle.getAttribute("data-drag-id");
+    var origIndex = blockIndex(id);
+    if (origIndex < 0 || state.blocks.length < 2) return;
+    e.preventDefault();
+    e.stopPropagation();
+    var startY = e.clientY, lastY = e.clientY, moved = false, dropPos = origIndex;
+    var scrollTimer = null;
+    document.body.classList.add("block-dragging");
+    Array.prototype.forEach.call(
+      pagesEl.querySelectorAll('.frag[data-block="' + id + '"]'),
+      function(n){ n.classList.add("dragging-block"); });
+
+    function others(){
+      return state.blocks.filter(function(b){ return b.id !== id; });
+    }
+    function groupRect(blockId){
+      var nodes = pagesEl.querySelectorAll('.frag[data-block="' + blockId + '"]');
+      if (!nodes.length) return null;
+      var top = Infinity, bottom = -Infinity;
+      Array.prototype.forEach.call(nodes, function(n){
+        var r = n.getBoundingClientRect();
+        if (r.top < top) top = r.top;
+        if (r.bottom > bottom) bottom = r.bottom;
+      });
+      return { top:top, bottom:bottom, first:nodes[0], last:nodes[nodes.length-1] };
+    }
+    function updateIndicator(){
+      Array.prototype.forEach.call(pagesEl.querySelectorAll(".drop-before,.drop-after"),
+        function(n){ n.classList.remove("drop-before"); n.classList.remove("drop-after"); });
+      if (!moved) return;
+      var rest = others();
+      dropPos = rest.length;
+      for (var i=0;i<rest.length;i++){
+        var g = groupRect(rest[i].id);
+        if (g && lastY < (g.top + g.bottom) / 2){ dropPos = i; break; }
+      }
+      if (dropPos < rest.length){
+        var g2 = groupRect(rest[dropPos].id);
+        if (g2) g2.first.classList.add("drop-before");
+      } else if (rest.length){
+        var g3 = groupRect(rest[rest.length-1].id);
+        if (g3) g3.last.classList.add("drop-after");
+      }
+    }
+    function onMove(ev){
+      lastY = ev.clientY;
+      if (Math.abs(lastY - startY) > 6) moved = true;
+      updateIndicator();
+    }
+    function cleanup(){
+      document.body.classList.remove("block-dragging");
+      if (scrollTimer) clearInterval(scrollTimer);
+      handle.removeEventListener("pointermove", onMove);
+      handle.removeEventListener("pointerup", onUp);
+      handle.removeEventListener("pointercancel", onCancel);
+      Array.prototype.forEach.call(pagesEl.querySelectorAll(".dragging-block,.drop-before,.drop-after"),
+        function(n){
+          n.classList.remove("dragging-block");
+          n.classList.remove("drop-before");
+          n.classList.remove("drop-after");
+        });
+    }
+    function onUp(){
+      var wasMoved = moved, pos = dropPos;
+      cleanup();
+      suppressClickUntil = Date.now() + 350;
+      if (!wasMoved) return;
+      if (pos === origIndex) return;
+      pushHistory();
+      var movedBlock = state.blocks.splice(origIndex, 1)[0];
+      state.blocks.splice(pos, 0, movedBlock);
+      render(); save();
+      toast("順番を変えました");
+    }
+    function onCancel(){ cleanup(); suppressClickUntil = Date.now() + 350; }
+    try{ handle.setPointerCapture(e.pointerId); }catch(err){ /* mouse fallback */ }
+    handle.addEventListener("pointermove", onMove);
+    handle.addEventListener("pointerup", onUp);
+    handle.addEventListener("pointercancel", onCancel);
+    // Keep scrolling while the finger is held near a screen edge.
+    scrollTimer = setInterval(function(){
+      if (!moved) return;
+      if (lastY < 80) window.scrollBy(0, -14);
+      else if (lastY > window.innerHeight - 110) window.scrollBy(0, 14);
+      else return;
+      updateIndicator();
+    }, 50);
   }
 
   /* ---------------- block creation ---------------- */
   function newBlock(type){
     if (type === "heading") return {id:uid(), type:"heading", level:1, text:""};
     if (type === "list") return {id:uid(), type:"list", text:""};
+    if (type === "qr") return {id:uid(), type:"qr", align:"center", qrPct:30,
+      items:[{label:"", url:""}]};
     if (type === "table") return {id:uid(), type:"table", header:true, width:"full", calcs:{},
       rows:[["","",""],["","",""],["","",""],["","",""]]};
     return {id:uid(), type:"text", text:""};
   }
-  function addBlock(type, afterId){
-    pushHistory();
-    var b = newBlock(type);
+  function insertBlockAfter(b, afterId){
     if (afterId){
       var i = blockIndex(afterId);
-      state.blocks.splice(i+1, 0, b);
-    } else state.blocks.push(b);
+      if (i >= 0){ state.blocks.splice(i+1, 0, b); return; }
+    }
+    state.blocks.push(b);
+  }
+  function addBlock(type, afterId){
+    if (type === "image"){
+      var imgReturnId = (afterId && editingId === afterId) ? editingId : null;
+      openImageChooser(afterId, imgReturnId);
+      return;
+    }
+    if (type === "table"){
+      // Ask first: empty table, or build one from a pasted list.
+      // Nothing is inserted until the user chooses, so cancelling leaves no empty block.
+      var returnId = (afterId && editingId === afterId) ? editingId : null;
+      openTableChooser(afterId, returnId);
+      return;
+    }
+    if (type === "qr"){
+      // Pressing "+QRコード" again right after a QR block means "one more
+      // code beside it", not a new block stacked underneath.
+      var target = null;
+      if (afterId){
+        var afterBlock = blockById(afterId);
+        if (afterBlock && afterBlock.type === "qr") target = afterBlock;
+      } else if (state.blocks.length &&
+                 state.blocks[state.blocks.length - 1].type === "qr"){
+        target = state.blocks[state.blocks.length - 1];
+      }
+      if (target && !target.qrStacked){
+        if (!target.items || !target.items.length) target.items = [{label:"", url:""}];
+        var onlyEmpty = target.items.length === 1 && !qrItemFilled(target.items[0]);
+        if (!onlyEmpty && target.items.length >= 12){
+          toast("QRコードは1つの横並びに12個までです");
+          return;
+        }
+        pushHistory();
+        if (!onlyEmpty) target.items.push({label:"", url:""});
+        render(); save();
+        openEditor(target.id, true);
+        if (!onlyEmpty) toast("QRコードを追加しました（横に並びます）");
+        return;
+      }
+      if (target && target.qrStacked){
+        // The user split these apart on purpose: keep stacking.
+        pushHistory();
+        var stacked = newBlock("qr");
+        stacked.qrStacked = true;
+        insertBlockAfter(stacked, afterId);
+        render(); save();
+        openEditor(stacked.id, true);
+        return;
+      }
+    }
+    pushHistory();
+    var b = newBlock(type);
+    insertBlockAfter(b, afterId);
     render(); save();
     openEditor(b.id, true);
   }
@@ -1150,11 +2001,691 @@
     btn.addEventListener("click", function(){ addBlock(btn.getAttribute("data-add"), null); });
   });
 
+  /* ---------------- list -> table import ----------------
+     Paste a name/value list and get a table: one line = one row,
+     delimiter (tab / comma / space / colon) detected automatically.
+     A unit pattern like 「KEN 2 人」「AOMI 1 人 ＋１人」is split into
+     name / number-only / remarks, with the unit moved to a header row
+     (名前・人数・備考) so the number column can be totalled. */
+  var KNOWN_UNITS = ["リットル","時間","人","名","個","本","枚","台","匹","頭","羽","杯","袋","箱","件","回","円","歳","点","位","分","秒","kg","ml","cm","mm","km","g","L","m","％","%"];
+  var HEADER_WORDS = ["名前","品名","項目","氏名","参加者","値","金額","価格","単価","数量","人数","個数","日付","備考","内容","種類","合計","小計","担当","場所","時間","得点","順位","料金","代金","税込","税抜"];
+
+  function showSheet(){
+    sheetEl.classList.add("on");
+    backdrop.classList.add("on");
+    sheetEl.setAttribute("aria-hidden","false");
+  }
+  function normalizeNumericToken(t){
+    if (!/^[０-９．，－＋％￥円\s]+$/.test(t)) return t;
+    return t.replace(/[０-９]/g, function(ch){ return String.fromCharCode(ch.charCodeAt(0) - 0xFEE0); })
+      .replace(/．/g,".").replace(/，/g,",").replace(/－/g,"-")
+      .replace(/＋/g,"+").replace(/％/g,"%").replace(/￥/g,"¥");
+  }
+  function stripListMarker(line){
+    return line.replace(/^\s*(?:[・•·＊*]|[-–—](?=\s))\s*/,"")
+               .replace(/^\s*(?:\(\d{1,2}\)|\d{1,2}[.)、])\s+/,"");
+  }
+  function splitCSVLine(line){
+    var fields = [], cur = "", inQ = false;
+    for (var i=0;i<line.length;i++){
+      var ch = line.charAt(i);
+      if (inQ){
+        if (ch === '"'){ if (line.charAt(i+1) === '"'){ cur += '"'; i++; } else inQ = false; }
+        else cur += ch;
+      } else if (ch === '"' && cur.trim() === ""){ inQ = true; cur = ""; }
+      else if (ch === "," || ch === "，"){ fields.push(cur); cur = ""; }
+      else cur += ch;
+    }
+    fields.push(cur);
+    return fields;
+  }
+  function unquoteField(s){
+    var t = s.trim();
+    if (t.length >= 2 && t.charAt(0) === '"' && t.charAt(t.length-1) === '"')
+      return t.slice(1,-1).replace(/""/g,'"');
+    return t;
+  }
+  // "りんご 1,200" — the comma is a thousands separator, not a delimiter.
+  function commasAreThousands(lines){
+    var found = false;
+    for (var li=0; li<lines.length; li++){
+      var line = lines[li];
+      for (var i=0;i<line.length;i++){
+        if (line.charAt(i) !== "," && line.charAt(i) !== "，") continue;
+        var prev = line.charAt(i-1), next3 = line.slice(i+1, i+4), after = line.charAt(i+4);
+        if (!/[0-9０-９]/.test(prev) || !/^[0-9０-９]{3}$/.test(next3) || /[0-9０-９]/.test(after))
+          return false;
+        found = true;
+      }
+    }
+    return found;
+  }
+  function unitHeaderLabels(unit){
+    if (unit === "人" || unit === "名") return ["名前","人数"];
+    if (unit === "歳") return ["名前","年齢"];
+    if (unit === "位") return ["名前","順位"];
+    if (unit === "円") return ["品名","金額（円）"];
+    if (unit === "kg" || unit === "g") return ["品名","重量（"+unit+"）"];
+    if (unit === "L" || unit === "ml" || unit === "リットル") return ["品名","容量（"+unit+"）"];
+    if (unit === "cm" || unit === "mm" || unit === "km" || unit === "m") return ["項目","長さ（"+unit+"）"];
+    if (unit === "時間") return ["項目","所要時間"];
+    if (unit === "分" || unit === "秒") return ["項目","時間（"+unit+"）"];
+    if (unit === "点") return ["項目","点数"];
+    if (unit === "回") return ["項目","回数"];
+    if (unit === "%" || unit === "％") return ["項目","割合（%）"];
+    if (["個","本","枚","台","匹","頭","羽","杯","袋","箱","件"].indexOf(unit) >= 0)
+      return ["品名","数量（"+unit+"）"];
+    return ["項目","数量（"+unit+"）"];
+  }
+  var ATTACHED_UNIT_RE = new RegExp(
+    "^([0-9０-９]+(?:[．.][0-9０-９]+)?)\\s*(" +
+    KNOWN_UNITS.filter(function(u){ return u !== "%" && u !== "％"; }).join("|") +
+    ")(?:\\s+(.+))?$");
+  // One row of a unit list: [name..., number, unit, remarks...] or [name..., "2人", remarks...]
+  function analyzeUnitRow(row){
+    for (var i=1;i<row.length;i++){
+      var cell = String(row[i]).trim();
+      if (parsePlainNumber(normalizeNumericToken(cell)) !== null &&
+          i+1 < row.length && KNOWN_UNITS.indexOf(String(row[i+1]).trim()) >= 0){
+        return { name:row.slice(0,i).join(" ").trim(), value:normalizeNumericToken(cell),
+                 unit:String(row[i+1]).trim(), remark:row.slice(i+2).join(" ").trim() };
+      }
+      var m = ATTACHED_UNIT_RE.exec(cell);
+      if (m){
+        var remark = ((m[3] || "") + " " + row.slice(i+1).join(" ")).trim();
+        return { name:row.slice(0,i).join(" ").trim(), value:normalizeNumericToken(m[1]),
+                 unit:m[2], remark:remark };
+      }
+    }
+    return null;
+  }
+  function transformUnitRows(rows){
+    if (!rows.length) return null;
+    var analyses = rows.map(analyzeUnitRow);
+    var headerRow = null, dataRows = rows, dataAnalyses = analyses;
+    if (rows.length >= 2 && !analyses[0] &&
+        rows[0].some(function(c){ return HEADER_WORDS.indexOf(String(c).trim()) >= 0; }) &&
+        analyses.slice(1).filter(Boolean).length >= Math.ceil((rows.length-1) * 0.6)){
+      headerRow = rows[0];
+      dataRows = rows.slice(1);
+      dataAnalyses = analyses.slice(1);
+    }
+    var counts = {}, dominant = null, dominantCount = 0;
+    dataAnalyses.forEach(function(a){
+      if (!a) return;
+      counts[a.unit] = (counts[a.unit] || 0) + 1;
+      if (counts[a.unit] > dominantCount){ dominantCount = counts[a.unit]; dominant = a.unit; }
+    });
+    if (!dominant) return null;
+    var threshold = dataRows.length === 1 ? 1 : Math.ceil(dataRows.length * 0.6);
+    if (dominantCount < threshold) return null;
+
+    var transformed = dataRows.map(function(row, idx){
+      var a = dataAnalyses[idx];
+      if (a){
+        var synonymous = (a.unit === "人" && dominant === "名") || (a.unit === "名" && dominant === "人");
+        if (a.unit === dominant || synonymous) return [a.name, a.value, a.remark];
+        return [a.name, a.value, (a.unit + " " + a.remark).trim()];
+      }
+      // Best effort for a row without the unit: name / number / rest as remarks.
+      for (var i=1;i<row.length;i++){
+        var cell = String(row[i]).trim();
+        if (parsePlainNumber(normalizeNumericToken(cell)) !== null){
+          var rest = row.slice(i+1);
+          if (rest.length && KNOWN_UNITS.indexOf(String(rest[0]).trim()) >= 0) rest = rest.slice(1);
+          return [row.slice(0,i).join(" ").trim(), normalizeNumericToken(cell), rest.join(" ").trim()];
+        }
+      }
+      return [String(row[0]).trim(), "", row.slice(1).join(" ").trim()];
+    });
+    var hasRemark = transformed.some(function(r){ return r[2] !== ""; });
+    if (!hasRemark) transformed = transformed.map(function(r){ return [r[0], r[1]]; });
+    var labels = unitHeaderLabels(dominant);
+    var header = hasRemark ? [labels[0], labels[1], "備考"] : labels.slice();
+    if (headerRow){
+      if (String(headerRow[0]).trim()) header[0] = String(headerRow[0]).trim();
+      var second = headerRow[1] ? String(headerRow[1]).trim() : "";
+      if (second && second !== dominant) header[1] = second;
+      if (hasRemark && headerRow.length >= 3){
+        var last = String(headerRow[headerRow.length-1]).trim();
+        if (last && last !== dominant) header[2] = last;
+      }
+    }
+    return { rows:transformed, autoHeaderRow:header, unit:dominant,
+             patternNote:"「" + dominant + "」を単位として、" + header.join("・") + "に分けました" };
+  }
+
+  function parseListText(text){
+    var rawLines = String(text || "").replace(/\r\n?/g,"\n").split("\n");
+    var lines = [], skipped = 0;
+    rawLines.forEach(function(l){
+      if (l.trim() === "") skipped++;
+      else lines.push(stripListMarker(l));
+    });
+    lines = lines.filter(function(l){ return l.trim() !== ""; });
+    var truncatedRows = 0;
+    if (lines.length > 200){ truncatedRows = lines.length - 200; lines = lines.slice(0,200); }
+    if (!lines.length)
+      return { rows:[], delimiter:null, delimiterLabel:"", truncatedRows:0,
+               truncatedCols:0, skipped:skipped, autoHeaderRow:null, patternNote:"" };
+
+    var hasTab = lines.some(function(l){ return l.indexOf("\t") >= 0; });
+    var commaCount = lines.filter(function(l){ return l.indexOf(",") >= 0 || l.indexOf("，") >= 0; }).length;
+    var spaceCount = lines.filter(function(l){ return /\s/.test(l.trim()); }).length;
+    var colonCount = lines.filter(function(l){ return l.indexOf("：") >= 0 || l.indexOf(":") >= 0; }).length;
+    var delimiter;
+    if (hasTab) delimiter = "tab";
+    else if (commaCount > 0 && commaCount >= Math.ceil(lines.length/2) && !commasAreThousands(lines)) delimiter = "comma";
+    else if (spaceCount > 0) delimiter = "space";
+    else if (commaCount > 0 && !commasAreThousands(lines)) delimiter = "comma";
+    else if (colonCount > 0) delimiter = "colon";
+    else delimiter = "single";
+
+    var rows;
+    if (delimiter === "tab"){
+      rows = lines.map(function(l){ return l.split("\t").map(unquoteField); });
+    } else if (delimiter === "comma"){
+      rows = lines.map(function(l){
+        return splitCSVLine(l).map(function(f){ return f.trim(); });
+      });
+    } else if (delimiter === "colon"){
+      rows = lines.map(function(l){
+        var a = l.indexOf("："), b = l.indexOf(":");
+        var cut = a >= 0 && (b < 0 || a < b) ? a : b;
+        return [l.slice(0,cut).trim(), l.slice(cut+1).trim()];
+      });
+    } else if (delimiter === "space"){
+      var tokenRows = lines.map(function(l){ return l.trim().split(/\s+/); });
+      var counts = {};
+      tokenRows.forEach(function(t){ counts[t.length] = (counts[t.length] || 0) + 1; });
+      var modeCount = 0, modeLen = 0;
+      Object.keys(counts).forEach(function(k){
+        if (counts[k] > modeCount){ modeCount = counts[k]; modeLen = +k; }
+      });
+      // Name-with-spaces + value lists: merge the extra words back into the name.
+      var mergeToTwo = Object.keys(counts).length > 1 && modeLen === 2 &&
+        tokenRows.every(function(t){
+          return t.length < 2 ||
+            parsePlainNumber(normalizeNumericToken(t[t.length-1])) !== null;
+        });
+      rows = tokenRows.map(function(t){
+        if (mergeToTwo && t.length > 2) return [t.slice(0,-1).join(" "), t[t.length-1]];
+        return t;
+      });
+    } else {
+      rows = lines.map(function(l){ return [l.trim()]; });
+    }
+
+    rows = rows.map(function(row){
+      var r = row.map(function(cell){ return normalizeNumericToken(String(cell).trim()); });
+      while (r.length > 1 && r[r.length-1] === "") r.pop();
+      return r;
+    });
+
+    var autoHeaderRow = null, patternNote = "";
+    var unitResult = transformUnitRows(rows);
+    if (unitResult){
+      rows = unitResult.rows;
+      autoHeaderRow = unitResult.autoHeaderRow;
+      patternNote = unitResult.patternNote;
+    }
+
+    var maxCols = 0;
+    rows.forEach(function(r){ maxCols = Math.max(maxCols, r.length); });
+    var truncatedCols = 0;
+    if (maxCols > 8){ truncatedCols = maxCols - 8; maxCols = 8; }
+    rows = rows.map(function(r){
+      var out = r.slice(0,8);
+      while (out.length < maxCols) out.push("");
+      return out;
+    });
+    var labels = { tab:"タブ区切り", comma:"カンマ区切り", space:"スペース区切り",
+                   colon:"「：」区切り", single:"1列" };
+    return { rows:rows, delimiter:delimiter, delimiterLabel:labels[delimiter],
+             truncatedRows:truncatedRows, truncatedCols:truncatedCols, skipped:skipped,
+             autoHeaderRow:autoHeaderRow, patternNote:patternNote };
+  }
+
+  function detectHeader(rows){
+    if (rows.length < 2) return false;
+    var first = rows[0];
+    if (first.every(function(c){ return parsePlainNumber(c) !== null; })) return false;
+    var wordHit = first.some(function(c){ return HEADER_WORDS.indexOf(c.trim()) >= 0; });
+    if (wordHit && first.every(function(c){ return parsePlainNumber(c) === null; })) return true;
+    for (var c=0;c<first.length;c++){
+      if (parsePlainNumber(first[c]) !== null || first[c].trim() === "") continue;
+      var num = 0, nonEmpty = 0;
+      for (var r=1;r<rows.length;r++){
+        if (rows[r][c].trim() !== ""){
+          nonEmpty++;
+          if (parsePlainNumber(rows[r][c]) !== null) num++;
+        }
+      }
+      if (nonEmpty > 0 && num >= Math.ceil(nonEmpty/2)) return true;
+    }
+    return false;
+  }
+  function defaultIncludeHeader(parsed){
+    return parsed.autoHeaderRow ? true : detectHeader(parsed.rows);
+  }
+  function numericColumns(rows, header){
+    var start = header ? 1 : 0;
+    var cols = rows.length ? rows[0].length : 0, out = [];
+    for (var c=1;c<cols;c++){
+      var num = 0, nonEmpty = 0;
+      for (var r=start;r<rows.length;r++){
+        var v = rows[r][c].trim();
+        if (v !== ""){ nonEmpty++; if (parsePlainNumber(v) !== null) num++; }
+      }
+      if (num > 0 && num >= Math.ceil(nonEmpty/2)) out.push(c);
+    }
+    return out;
+  }
+  // includeHeader: with a synthesized header row it adds/removes that row;
+  // otherwise it marks the pasted first row as the header.
+  function buildImportedTable(parsed, includeHeader, addTotal){
+    var rows, header;
+    if (parsed.autoHeaderRow){
+      rows = includeHeader ? [parsed.autoHeaderRow.slice()] : [];
+      parsed.rows.forEach(function(r){ rows.push(r.slice()); });
+      header = includeHeader;
+    } else {
+      rows = parsed.rows.map(function(r){ return r.slice(); });
+      header = includeHeader;
+    }
+    var start = header ? 1 : 0;
+    var dataCount = rows.length - start;
+    var calcs = {};
+    var numCols = numericColumns(rows, header);
+    if (addTotal && numCols.length && dataCount >= 2){
+      var totalRow = rows[0].map(function(){ return ""; });
+      totalRow[0] = "合計";
+      var totalIdx = rows.length;
+      numCols.forEach(function(c){
+        var cells = [];
+        for (var r=start;r<totalIdx;r++) cells.push([r,c]);
+        calcs[totalIdx + "," + c] = { type:"sum", cells:cells };
+      });
+      rows.push(totalRow);
+    }
+    return { rows:rows, calcs:calcs, header:header, dataCount:dataCount, numCols:numCols };
+  }
+  function tableHasContent(b){
+    if (b.calcs && Object.keys(b.calcs).length) return true;
+    return b.rows.some(function(row){
+      return row.some(function(c){ return String(c).trim() !== ""; });
+    });
+  }
+
+  function openTableChooser(afterId, returnId){
+    tableFlow = { stage:"choose", afterId:afterId || null, returnId:returnId || null,
+                  replaceId:null, fromChoose:false, text:"", headerChoice:null,
+                  headerMode:null, addTotal:false };
+    sheetTitle.textContent = "表を作る";
+    doneBtn.textContent = "やめる";
+    sheetBody.innerHTML =
+      '<div class="choice-grid">' +
+      '<button type="button" class="choice-btn primary-choice" id="choiceList">' +
+        '<span class="choice-title">リストから作る</span>' +
+        '<span class="choice-desc">名前と値のリストを貼り付けると、そのまま表になります。Excelからコピーした表も貼れます。</span>' +
+        '<span class="choice-example">りんご 120<br>みかん 80<br>バナナ 150</span></button>' +
+      '<button type="button" class="choice-btn" id="choiceEmpty">' +
+        '<span class="choice-title">空の表を作る</span>' +
+        '<span class="choice-desc">3列×4行の空の表を作って、セルに直接入力します。行・列は後から増やせます。</span></button>' +
+      "</div>" +
+      '<p class="field-note">どちらの表も、後から合計・足し算などの計算を入れられます。</p>';
+    document.getElementById("choiceList").addEventListener("click", function(){
+      tableFlow.stage = "import";
+      tableFlow.fromChoose = true;
+      renderListImport();
+    });
+    document.getElementById("choiceEmpty").addEventListener("click", function(){
+      var after = tableFlow.afterId;
+      tableFlow = null;
+      pushHistory();
+      var b = newBlock("table");
+      insertBlockAfter(b, after);
+      render(); save();
+      openEditor(b.id, true);
+    });
+    showSheet();
+    sheetBody.scrollTop = 0;
+  }
+  function openListImportForBlock(id){
+    tableFlow = { stage:"import", afterId:null, returnId:id, replaceId:id,
+                  fromChoose:false, text:"", headerChoice:null, headerMode:null, addTotal:false };
+    renderListImport();
+    showSheet();
+  }
+  function cancelTableFlowStep(){
+    if (!tableFlow){ closeSheet(); return; }
+    if (tableFlow.stage === "import" && tableFlow.fromChoose){
+      var keep = tableFlow;
+      openTableChooser(keep.afterId, keep.returnId);
+      tableFlow.text = keep.text;
+      tableFlow.headerChoice = keep.headerChoice;
+      tableFlow.headerMode = keep.headerMode;
+      tableFlow.addTotal = keep.addTotal;
+      return;
+    }
+    var returnId = tableFlow.returnId;
+    tableFlow = null;
+    if (returnId && blockById(returnId)){ openEditor(returnId); return; }
+    closeSheet();
+  }
+  function renderListImport(){
+    var replacing = tableFlow.replaceId ? blockById(tableFlow.replaceId) : null;
+    var hasContent = !!(replacing && tableHasContent(replacing));
+    sheetTitle.textContent = "リストから表を作る";
+    doneBtn.textContent = "やめる";
+    sheetBody.innerHTML =
+      '<p class="field-note" style="margin-top:0">名前と値のリストを貼り付けると、<b>1行が表の1行</b>になります。' +
+      '区切りはスペース・カンマ・タブを自動で見分けます。Excelや他のアプリからコピーした表も、そのまま貼れます。<br>' +
+      '「KEN 2 人」「AOMI 1 人 ＋１人」のような人数リストは、名前・人数・備考に分けます。</p>' +
+      (hasContent
+        ? '<div class="warn-banner">今の表の中身は、貼り付けた内容に置き換わります。入っている計算も消えます。</div>'
+        : "") +
+      '<textarea class="import-text" id="importText" aria-label="リストの貼り付け欄" ' +
+        'placeholder="りんご 120&#10;みかん 80&#10;バナナ 150">' + esc(tableFlow.text) + "</textarea>" +
+      '<div id="importOptions"></div>' +
+      '<div id="importPreview"></div>' +
+      '<div class="pick-confirm"><div class="pick-preview" id="importSummary" aria-live="polite"></div>' +
+      '<div class="pick-btns"><button type="button" class="pick-cancel" id="importCancelBtn">やめる</button>' +
+      '<button type="button" class="pick-ok" id="importOkBtn" disabled>' +
+      (hasContent ? "この内容に置き換える" : "この表を作る") + "</button></div></div>";
+    var ta = document.getElementById("importText");
+    ta.addEventListener("input", function(){
+      tableFlow.text = ta.value;
+      updateImportPreview();
+    });
+    document.getElementById("importCancelBtn").addEventListener("click", cancelTableFlowStep);
+    document.getElementById("importOkBtn").addEventListener("click", confirmListImport);
+    document.getElementById("importOptions").addEventListener("click", function(e){
+      var btn = e.target && e.target.closest ? e.target.closest("[data-import-opt]") : null;
+      if (!btn || btn.disabled) return;
+      var opt = btn.getAttribute("data-import-opt");
+      if (opt === "header"){
+        var parsed = parseListText(tableFlow.text);
+        var current = tableFlow.headerChoice !== null
+          ? tableFlow.headerChoice : defaultIncludeHeader(parsed);
+        tableFlow.headerChoice = !current;
+      } else if (opt === "total"){
+        tableFlow.addTotal = !tableFlow.addTotal;
+      }
+      updateImportPreview();
+    });
+    updateImportPreview();
+    sheetBody.scrollTop = 0;
+    if (!tableFlow.text){
+      setTimeout(function(){
+        try{ ta.focus({preventScroll:true}); }catch(e){ ta.focus(); }
+      }, 240);
+    }
+  }
+  function updateImportPreview(){
+    var optBox = document.getElementById("importOptions");
+    var prevBox = document.getElementById("importPreview");
+    var summary = document.getElementById("importSummary");
+    var okBtn = document.getElementById("importOkBtn");
+    if (!optBox || !prevBox || !summary || !okBtn) return;
+    var parsed = parseListText(tableFlow.text);
+    if (!parsed.rows.length){
+      optBox.innerHTML = "";
+      prevBox.innerHTML = '<div class="import-empty">貼り付けると、ここに表のプレビューが出ます。</div>';
+      summary.innerHTML = "リストを貼り付けてください<small>例：りんご 120（改行）みかん 80</small>";
+      okBtn.disabled = true;
+      return;
+    }
+    var mode = parsed.autoHeaderRow ? "auto" : "first";
+    if (tableFlow.headerMode && tableFlow.headerMode !== mode) tableFlow.headerChoice = null;
+    tableFlow.headerMode = mode;
+    var includeHeader = tableFlow.headerChoice !== null
+      ? tableFlow.headerChoice : defaultIncludeHeader(parsed);
+    var provisional = buildImportedTable(parsed, includeHeader, false);
+    var canTotal = provisional.numCols.length > 0 && provisional.dataCount >= 2;
+    if (!canTotal) tableFlow.addTotal = false;
+    var built = buildImportedTable(parsed, includeHeader, tableFlow.addTotal);
+    var evaluated = evalTable({ rows:built.rows, calcs:built.calcs, header:built.header });
+    var cols = parsed.rows[0].length;
+
+    optBox.innerHTML =
+      '<div class="type-seg import-opts">' +
+      '<button type="button" data-import-opt="header" class="' + (includeHeader ? "on" : "") +
+        '" aria-pressed="' + includeHeader + '">' +
+        (parsed.autoHeaderRow ? "見出し行を付ける" : "1行目を見出しにする") + "</button>" +
+      '<button type="button" data-import-opt="total" class="' + (tableFlow.addTotal ? "on" : "") +
+        '" aria-pressed="' + tableFlow.addTotal + '"' + (canTotal ? "" : " disabled") +
+        ">合計行を付ける</button></div>" +
+      (canTotal ? "" : '<p class="field-note">数字の列が2行以上あると、合計行も付けられます。</p>');
+
+    var html = '<div class="import-meta"><b>' + parsed.rows.length + "行 × " + cols + "列</b>　" +
+      esc(parsed.delimiterLabel) + "として読み取りました</div>";
+    if (parsed.patternNote)
+      html += '<p class="field-note" style="margin:0 2px 10px">' + esc(parsed.patternNote) +
+        "。数字の列はそのまま合計できます。</p>";
+    if (parsed.truncatedCols)
+      html += '<div class="warn-banner">列が多いため、' + (8 + parsed.truncatedCols) +
+        "列のうち最初の8列だけ入ります。</div>";
+    if (parsed.truncatedRows)
+      html += '<div class="warn-banner">行が多いため、最初の200行だけ入ります（残り' +
+        parsed.truncatedRows + "行）。</div>";
+
+    var idxs = [];
+    for (var i=0;i<Math.min(30, evaluated.length);i++) idxs.push(i);
+    var previewTruncated = evaluated.length > 30;
+    if (previewTruncated && tableFlow.addTotal) idxs.push(evaluated.length - 1);
+    html += '<div class="preview-wrap"><table class="preview-table">';
+    idxs.forEach(function(r){
+      var isHead = built.header && r === 0;
+      var isTotal = tableFlow.addTotal && r === evaluated.length - 1;
+      html += "<tr>";
+      evaluated[r].forEach(function(cell){
+        var tag = isHead ? "th" : "td";
+        var cls = (cell.kind === "num" || cell.kind === "calc" ? "num" : "") +
+                  (isTotal ? (cell.kind === "num" || cell.kind === "calc" ? " total" : "total") : "");
+        html += "<" + tag + (cls ? ' class="' + cls + '"' : "") + ">" + esc(cell.display) + "</" + tag + ">";
+      });
+      html += "</tr>";
+    });
+    html += "</table></div>";
+    if (previewTruncated)
+      html += '<p class="field-note">プレビューは最初の30行だけ表示しています。表には全' +
+        built.rows.length + "行が入ります。</p>";
+    var plusRemark = parsed.rows.some(function(row){
+      return row.length > 2 && /[＋+]\s*[0-9０-９]/.test(row[2]);
+    });
+    if (plusRemark)
+      html += '<p class="field-note">備考欄の「＋１人」のような追加分は、合計に入っていません。' +
+        "含めたい場合は、表を作った後にその行の数字を直してください。</p>";
+    else if (built.numCols.length)
+      html += '<p class="field-note">数字の列は、表を作った後そのまま合計などの計算に使えます。</p>';
+    prevBox.innerHTML = html;
+
+    var finalRows = built.rows.length - (tableFlow.addTotal ? 1 : 0);
+    summary.innerHTML = finalRows + "行 × " + cols + "列の表" +
+      (parsed.autoHeaderRow && includeHeader ? "（見出し行付き）" : "") +
+      (tableFlow.addTotal ? "（合計行付き）" : "") +
+      "<small>プレビューを確認してから確定してください</small>";
+    okBtn.disabled = false;
+  }
+  function confirmListImport(){
+    var parsed = parseListText(tableFlow.text);
+    if (!parsed.rows.length) return;
+    var includeHeader = tableFlow.headerChoice !== null
+      ? tableFlow.headerChoice : defaultIncludeHeader(parsed);
+    var built = buildImportedTable(parsed, includeHeader, tableFlow.addTotal);
+    var cols = parsed.rows[0].length;
+    var dims = built.rows.length + "行×" + cols + "列";
+    if (tableFlow.replaceId){
+      var existing = blockById(tableFlow.replaceId);
+      if (!existing){ tableFlow = null; closeSheet(); return; }
+      existing.rows = built.rows;
+      existing.calcs = built.calcs;
+      existing.header = built.header;
+      var rid = existing.id;
+      tableFlow = null;
+      render(); save();
+      openEditor(rid);
+      toast("リストから表を作りました（" + dims + "）");
+      return;
+    }
+    var after = tableFlow.afterId;
+    tableFlow = null;
+    pushHistory();
+    var b = newBlock("table");
+    b.rows = built.rows;
+    b.calcs = built.calcs;
+    b.header = built.header;
+    insertBlockAfter(b, after);
+    closeSheet();
+    toast("表を作りました（" + dims + "）タップすると計算を入れられます");
+    setTimeout(function(){
+      var node = pagesEl.querySelector('.frag[data-block="' + b.id + '"]');
+      if (!node) return;
+      var reduce = window.matchMedia &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      node.scrollIntoView({ block:"center", behavior:reduce ? "auto" : "smooth" });
+    }, 60);
+  }
+
+  /* ---------------- image blocks ----------------
+     Pick from files or shoot with the camera (capture attribute).
+     The photo is shrunk/compressed before saving so several images
+     still fit in localStorage. Default width = full text width;
+     very tall images are capped so one image fits one A4 page. */
+  var imageFileInput = document.getElementById("imageFileInput");
+  var imageCameraInput = document.getElementById("imageCameraInput");
+
+  function openImageChooser(afterId, returnId){
+    imageFlow = { afterId:afterId || null, returnId:returnId || null, replaceId:null };
+    sheetTitle.textContent = "画像を貼る";
+    doneBtn.textContent = "やめる";
+    sheetBody.innerHTML =
+      '<div class="choice-grid">' +
+      '<button type="button" class="choice-btn primary-choice" id="choiceImageFile">' +
+        '<span class="choice-title">ファイルから選ぶ</span>' +
+        '<span class="choice-desc">端末に保存されている写真・画像ファイルから選びます。</span></button>' +
+      '<button type="button" class="choice-btn" id="choiceImageCamera">' +
+        '<span class="choice-title">カメラで撮る</span>' +
+        '<span class="choice-desc">その場で撮影して貼り付けます。</span></button>' +
+      "</div>" +
+      '<p class="field-note">貼った画像は用紙幅いっぱいの大きさになります。画像の上の<b>＋−ボタン</b>で縦横比そのまま拡大・縮小でき、左寄せ・中央・右寄せも選べます。保存容量のため、大きな写真は自動で縮小・圧縮して端末内に保存します。</p>';
+    document.getElementById("choiceImageFile").addEventListener("click", function(){
+      imageFileInput.click();
+    });
+    document.getElementById("choiceImageCamera").addEventListener("click", function(){
+      imageCameraInput.click();
+    });
+    showSheet();
+    sheetBody.scrollTop = 0;
+  }
+  function cancelImageFlow(){
+    var returnId = imageFlow ? imageFlow.returnId : null;
+    imageFlow = null;
+    if (returnId && blockById(returnId)){ openEditor(returnId); return; }
+    closeSheet();
+  }
+  function pickImage(source, replaceId){
+    imageFlow = { afterId:null, returnId:replaceId || null, replaceId:replaceId || null };
+    (source === "camera" ? imageCameraInput : imageFileInput).click();
+  }
+  function onImagePicked(input){
+    var file = input.files && input.files[0];
+    input.value = "";
+    if (!file || !imageFlow) return;
+    var flow = imageFlow;
+    toast("画像を読み込んでいます…");
+    processImageFile(file, function(result){
+      if (imageFlow !== flow) return; // sheet was closed meanwhile
+      if (!result){
+        toast("この画像は読み込めませんでした。別の画像を選んでください");
+        return;
+      }
+      if (flow.replaceId){
+        var existing = blockById(flow.replaceId);
+        imageFlow = null;
+        if (!existing){ closeSheet(); return; }
+        pushHistory();
+        existing.src = result.src;
+        existing.w = result.w;
+        existing.h = result.h;
+        existing.widthPct = maxImagePct(existing);
+        render(); save();
+        openEditor(existing.id);
+        toast("画像を入れ替えました");
+        return;
+      }
+      pushHistory();
+      var b = { id:uid(), type:"image", src:result.src, w:result.w, h:result.h,
+                align:"center", widthPct:100 };
+      b.widthPct = maxImagePct(b);
+      insertBlockAfter(b, flow.afterId);
+      imageFlow = null;
+      render(); save();
+      openEditor(b.id);
+      toast(b.widthPct >= 100
+        ? "画像を貼りました（用紙幅いっぱい）"
+        : "縦に長い画像のため、1ページに収まる大きさで貼りました");
+    });
+  }
+  imageFileInput.addEventListener("change", function(){ onImagePicked(imageFileInput); });
+  imageCameraInput.addEventListener("change", function(){ onImagePicked(imageCameraInput); });
+  // Picker cancelled: a replace returns to the editor as-is; the chooser stays open.
+  function onImagePickCancel(){
+    if (imageFlow && imageFlow.replaceId) imageFlow = null;
+  }
+  imageFileInput.addEventListener("cancel", onImagePickCancel);
+  imageCameraInput.addEventListener("cancel", onImagePickCancel);
+
+  // Decode, cap the long edge at 1600px, then compress until the
+  // data URL is small enough for localStorage (target ~700k chars).
+  function processImageFile(file, cb){
+    if (file.type && file.type.indexOf("image/") !== 0){ cb(null); return; }
+    var url = URL.createObjectURL(file);
+    var img = new Image();
+    img.onload = function(){
+      var iw = img.naturalWidth, ih = img.naturalHeight;
+      if (!iw || !ih){ URL.revokeObjectURL(url); cb(null); return; }
+      var scale = Math.min(1, 1600 / Math.max(iw, ih));
+      var preferPng = file.type === "image/png" && file.size < 1000000;
+      var attemptScale = scale, quality = 0.85, usePng = preferPng;
+      function attempt(){
+        var w = Math.max(1, Math.round(iw * attemptScale));
+        var h = Math.max(1, Math.round(ih * attemptScale));
+        var canvas = document.createElement("canvas");
+        canvas.width = w; canvas.height = h;
+        var ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+        var data;
+        try{
+          data = usePng ? canvas.toDataURL("image/png")
+                        : canvas.toDataURL("image/jpeg", quality);
+        }catch(e){ URL.revokeObjectURL(url); cb(null); return; }
+        if (data.length <= 700000 || attemptScale <= scale * 0.4){
+          URL.revokeObjectURL(url);
+          cb({ src:data, w:w, h:h });
+          return;
+        }
+        if (usePng) usePng = false;
+        else if (quality > 0.62) quality -= 0.12;
+        else { attemptScale *= 0.8; quality = 0.8; }
+        attempt();
+      }
+      attempt();
+    };
+    img.onerror = function(){ URL.revokeObjectURL(url); cb(null); };
+    img.src = url;
+  }
+
   /* ---------------- editor sheet ---------------- */
   function typeLabel(b){
     if (b.type === "heading") return b.level === 2 ? "小見出し" : "大見出し";
     if (b.type === "text") return "本文";
     if (b.type === "list") return "箇条書き";
+    if (b.type === "image") return "画像";
+    if (b.type === "qr") return "QRコード";
     return "表";
   }
 
@@ -1163,23 +2694,32 @@
     if (!b) return;
     editingId = id;
     calcPick = null;
+    tableFlow = null;
+    imageFlow = null;
+    doneBtn.textContent = "完了";
     if (!isNew) pushHistorySnapshotOnOpen();
     sheetTitle.textContent = typeLabel(b) + "を編集";
     if (b.type === "table"){
       selCell = { r: Math.min(1, b.rows.length-1), c:0 };
       renderTableEditor(b);
+    } else if (b.type === "image"){
+      renderImageEditor(b);
+    } else if (b.type === "qr"){
+      renderQrEditor(b);
     } else {
       renderTextEditor(b);
     }
-    sheetEl.classList.add("on");
-    backdrop.classList.add("on");
-    sheetEl.setAttribute("aria-hidden","false");
+    sheetBody.scrollTop = 0;
+    showSheet();
     if (isNew){
       setTimeout(function(){
         var ta = sheetBody.querySelector(".big-text");
         if (ta) ta.focus();
         var ci = sheetBody.querySelector(".cell-input");
         if (ci && b.type === "table") ci.focus();
+        var qInputs = sheetBody.querySelectorAll(".qr-url-input");
+        var qi = qInputs.length ? qInputs[qInputs.length - 1] : null;
+        if (qi && b.type === "qr") qi.focus();
       }, 240);
     }
   }
@@ -1193,13 +2733,20 @@
   function closeSheet(){
     editingId = null;
     calcPick = null;
+    tableFlow = null;
+    imageFlow = null;
+    doneBtn.textContent = "完了";
     snapshotTakenFor = null;
     sheetEl.classList.remove("on");
     backdrop.classList.remove("on");
     sheetEl.setAttribute("aria-hidden","true");
     render(); save();
   }
-  document.getElementById("doneBtn").addEventListener("click", closeSheet);
+  doneBtn.addEventListener("click", function(){
+    if (imageFlow) cancelImageFlow();
+    else if (tableFlow) cancelTableFlowStep();
+    else closeSheet();
+  });
   backdrop.addEventListener("click", closeSheet);
 
   function commonToolsHTML(b){
@@ -1217,6 +2764,8 @@
       '<button type="button" data-insert="heading">＋見出し</button>' +
       '<button type="button" data-insert="text">＋本文</button>' +
       '<button type="button" data-insert="list">＋箇条書き</button>' +
+      '<button type="button" data-insert="image">＋画像</button>' +
+      '<button type="button" data-insert="qr">＋QRコード</button>' +
       '<button type="button" data-insert="table">＋表</button>' +
     '</div>';
   }
@@ -1258,7 +2807,10 @@
   }
   function refreshEditor(b){
     sheetTitle.textContent = typeLabel(b) + "を編集";
-    if (b.type === "table") renderTableEditor(b); else renderTextEditor(b);
+    if (b.type === "table") renderTableEditor(b);
+    else if (b.type === "image") renderImageEditor(b);
+    else if (b.type === "qr") renderQrEditor(b);
+    else renderTextEditor(b);
   }
 
   function renderTextEditor(b){
@@ -1275,11 +2827,25 @@
     var note = b.type === "list"
       ? "1行が1項目になります。改行で項目が増えます。"
       : b.type === "heading"
-        ? "ページの真ん中（大見出し）／左寄せの下線付き（小見出し）で表示されます。"
+        ? "配置は下のボタンで切り替えられます（小見出しは下線付きです）。"
         : "セルの幅に縛られず、普通の文章として書けます。改行もそのまま入ります。";
+    var aligns = [
+      {key:"left", icon:"☰", label:"左寄せ"},
+      {key:"center", icon:"☰", label:"中央"},
+      {key:"right", icon:"☰", label:"右寄せ"},
+      {key:"justify", icon:"☰", label:"均等割付"}
+    ];
+    var curAlign = alignOf(b);
+    var alignSeg = aligns.map(function(a){
+      return '<button type="button" data-align="'+a.key+'"'+(a.key===curAlign?' class="on" aria-pressed="true"':' aria-pressed="false"')+
+        '><span class="align-icon" style="text-align:'+(a.key==="justify"?"justify":a.key)+'">'+a.icon+"</span>"+a.label+"</button>";
+    }).join("");
     sheetBody.innerHTML =
       '<div class="type-seg" role="group" aria-label="ブロックの種類">'+seg+"</div>" +
-      '<textarea class="big-text" id="editText" placeholder="ここに入力" aria-label="本文の入力">'+esc(b.text)+"</textarea>" +
+      '<textarea class="big-text" id="editText" placeholder="ここに入力" aria-label="本文の入力" style="text-align:'+
+        (curAlign==="justify"?"justify":curAlign)+'">'+esc(b.text)+"</textarea>" +
+      '<div class="tool-label">文字の配置</div>' +
+      '<div class="align-seg" role="group" aria-label="文字の配置">'+alignSeg+"</div>" +
       '<p class="field-note">'+note+"</p>" +
       commonToolsHTML(b);
 
@@ -1297,7 +2863,292 @@
         refreshEditor(b); render(); save();
       });
     });
+    Array.prototype.forEach.call(sheetBody.querySelectorAll("[data-align]"), function(btn){
+      btn.addEventListener("click", function(){
+        b.align = btn.getAttribute("data-align");
+        var scroll = sheetBody.scrollTop;
+        refreshEditor(b); render(); save();
+        sheetBody.scrollTop = scroll;
+      });
+    });
     wireCommonTools(b);
+  }
+
+  /* ---------------- image editor ---------------- */
+  function renderImageEditor(b){
+    var scroll = sheetBody.scrollTop;
+    var pct = imagePct(b);
+    var curAlign = alignOf(b);
+    var aligns = [
+      {key:"left", label:"左寄せ"},
+      {key:"center", label:"中央"},
+      {key:"right", label:"右寄せ"}
+    ];
+    var alignSeg = aligns.map(function(a){
+      return '<button type="button" data-img-align="'+a.key+'"'+
+        (a.key===curAlign?' class="on" aria-pressed="true"':' aria-pressed="false"')+">"+a.label+"</button>";
+    }).join("");
+    sheetBody.innerHTML =
+      '<div class="img-editor-preview blk-image img-' + curAlign + '">' + imgBoxHTML(b) + "</div>" +
+      '<div class="tool-label">大きさ（縦横比そのまま）</div>' +
+      '<div class="size-row">' +
+        '<button type="button" data-size-step="-1">− 小さく</button>' +
+        '<span class="size-pct">' + pct + "%</span>" +
+        '<button type="button" data-size-step="1">＋ 大きく</button>' +
+      "</div>" +
+      '<p class="field-note">100%が用紙幅いっぱいです。ページ上の画像に重なっている<b>＋−ボタン</b>でも同じ調整ができます。' +
+      (maxImagePct(b) < 100 ? "この画像は縦に長いため、1ページに収まる" + maxImagePct(b) + "%が最大です。" : "") + "</p>" +
+      '<div class="tool-label">横の位置</div>' +
+      '<div class="align-seg three" role="group" aria-label="画像の横の位置">' + alignSeg + "</div>" +
+      '<div class="tool-label">画像を入れ替える</div>' +
+      '<div class="insert-row" style="grid-template-columns:1fr 1fr">' +
+        '<button type="button" data-replace="file">ファイルから選ぶ</button>' +
+        '<button type="button" data-replace="camera">カメラで撮る</button>' +
+      "</div>" +
+      '<p class="field-note">順番は、ページ上で画像右上の<b>ドラッグ用ボタンを引っ張る</b>か、下の「上へ／下へ」で変えられます。共有テキストには画像は入らず、印刷・PDFには入ります。</p>' +
+      commonToolsHTML(b);
+
+    function afterSizeChange(){
+      render(); save();
+      renderImageEditor(b);
+    }
+    Array.prototype.forEach.call(sheetBody.querySelectorAll("[data-zoom]"), function(btn){
+      btn.addEventListener("click", function(e){
+        e.stopPropagation();
+        if (adjustImageSize(b, parseInt(btn.getAttribute("data-zoom"),10))) afterSizeChange();
+      });
+    });
+    Array.prototype.forEach.call(sheetBody.querySelectorAll("[data-size-step]"), function(btn){
+      btn.addEventListener("click", function(){
+        if (adjustImageSize(b, parseInt(btn.getAttribute("data-size-step"),10))) afterSizeChange();
+      });
+    });
+    Array.prototype.forEach.call(sheetBody.querySelectorAll("[data-img-align]"), function(btn){
+      btn.addEventListener("click", function(){
+        b.align = btn.getAttribute("data-img-align");
+        render(); save();
+        renderImageEditor(b);
+      });
+    });
+    Array.prototype.forEach.call(sheetBody.querySelectorAll("[data-replace]"), function(btn){
+      btn.addEventListener("click", function(){
+        pickImage(btn.getAttribute("data-replace"), b.id);
+      });
+    });
+    wireCommonTools(b);
+    sheetBody.scrollTop = scroll;
+  }
+
+  /* ---------------- QR code editor ---------------- */
+  function qrStatusHTML(item){
+    var state = qrItemState(item);
+    if (state === "empty")
+      return '<p class="qr-status">URLを入力すると、QRコードが自動で作られます。</p>';
+    if (state === "invalid")
+      return '<p class="qr-status warn">URLの形を確認してください（空白は入れられません）。</p>';
+    if (state === "toolong")
+      return '<p class="qr-status warn">URLが長すぎてQRコードにできません。短縮URLなど、短いURLを使ってください。</p>';
+    var content = qrContentUrl(item.url);
+    if (content !== String(item.url).trim())
+      return '<p class="qr-status">読み取り先：' + esc(content) + "</p>";
+    return "";
+  }
+  function renderQrEditor(b){
+    var scroll = sheetBody.scrollTop;
+    if (!b.items || !b.items.length) b.items = [{label:"", url:""}];
+    var pct = qrEffectivePct(b);
+    var qrN = b.items.length, qrRow = qrPerRow(b), qrCap = qrRowCap(qrRow);
+    var sizeNote = qrN === 1
+      ? "下の「＋ URLを追加して横に並べる」や、画面下の「＋QRコード」をもう一度押すと、2個目が横に並びます。個数が増えると、横並びに収まる大きさへ自動で縮小します。"
+      : (qrRow >= qrN
+          ? qrN + "個が横1列に並んでいます。横並びが崩れないよう、1つあたり最大" + qrCap + "%までに自動で抑えます。"
+          : qrN + "個を1行に" + qrRow + "個ずつ並べ、あふれた分は次の行へ折り返します。横並びが崩れないよう、1つあたり最大" + qrCap + "%までに自動で抑えます。");
+    var bIdx = blockIndex(b.id);
+    var prevB = bIdx > 0 ? state.blocks[bIdx - 1] : null;
+    var nextB = (bIdx >= 0 && bIdx < state.blocks.length - 1) ? state.blocks[bIdx + 1] : null;
+    var hasQrNeighbor = !!((prevB && prevB.type === "qr") || (nextB && nextB.type === "qr"));
+    var mergeSplitHTML = "";
+    if (hasQrNeighbor)
+      mergeSplitHTML += '<button type="button" class="import-open-btn" id="qrMergeBtn" style="margin-top:10px">' +
+        "隣のQRコードと横に並べる" +
+        "<small>上下に分かれているQRを、1つの横並びにまとめます</small></button>";
+    if (qrN > 1)
+      mergeSplitHTML += '<button type="button" class="qr-wide-btn" id="qrSplitBtn">' +
+        "縦に分ける（1個ずつ別ブロックに）" +
+        "<small>横並びをやめて、上下に積み直します</small></button>";
+    var curAlign = alignOf(b);
+    var aligns = [
+      {key:"left", label:"左寄せ"},
+      {key:"center", label:"中央"},
+      {key:"right", label:"右寄せ"}
+    ];
+    var alignSeg = aligns.map(function(a){
+      return '<button type="button" data-qr-align="' + a.key + '"' +
+        (a.key===curAlign ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') +
+        ">" + a.label + "</button>";
+    }).join("");
+    var itemsHTML = b.items.map(function(item, idx){
+      return '<div class="qr-edit-item">' +
+        '<div class="qr-edit-head"><span class="qr-num">QR ' + (idx+1) + "</span>" +
+        '<button type="button" class="qr-mini-btn" data-qr-act="up" data-qr-idx="' + idx + '"' +
+          (idx===0 ? " disabled" : "") + ' aria-label="左へ動かす">← 左へ</button>' +
+        '<button type="button" class="qr-mini-btn" data-qr-act="down" data-qr-idx="' + idx + '"' +
+          (idx===b.items.length-1 ? " disabled" : "") + ' aria-label="右へ動かす">右へ →</button>' +
+        '<button type="button" class="qr-mini-btn danger" data-qr-act="del" data-qr-idx="' + idx + '"' +
+          (b.items.length<=1 ? " disabled" : "") + ">削除</button></div>" +
+        '<input class="qr-input" type="text" data-qr-label="' + idx + '" value="' + esc(item.label) +
+          '" placeholder="名前（例：申込フォーム）空欄ならドメイン名を表示" ' +
+          'aria-label="QR ' + (idx+1) + ' の名前" autocomplete="off">' +
+        '<input class="qr-input qr-url-input" type="url" data-qr-url="' + idx + '" value="' + esc(item.url) +
+          '" placeholder="URL（例：https://example.com/apply）" ' +
+          'aria-label="QR ' + (idx+1) + ' のURL" autocomplete="off" autocapitalize="off" spellcheck="false">' +
+        '<div data-qr-status="' + idx + '">' + qrStatusHTML(item) + "</div>" +
+        "</div>";
+    }).join("");
+
+    sheetBody.innerHTML =
+      '<div class="img-editor-preview qr-editor-preview" id="qrPreview">' +
+        qrRowHTML(b, b.items) +
+        '<div class="img-zoom">' +
+          '<button type="button" data-qr-zoom="-1" aria-label="QRコードを小さくする">−</button>' +
+          '<span class="zoom-pct">' + pct + "%</span>" +
+          '<button type="button" data-qr-zoom="1" aria-label="QRコードを大きくする">＋</button>' +
+        "</div></div>" +
+      '<p class="field-note">URLを入力するとQRコードが自動で作られ、各QRの下に<b>名前とURL</b>が表示されます。' +
+      "「example.com」のように https:// を付けなくても自動で補います。" +
+      "QRコードはアプリの中で作るので、ネットにつながっていなくても大丈夫です。印刷・PDFにも入ります。</p>" +
+      '<div class="tool-label">大きさ（QRコード1つあたりの幅）</div>' +
+      '<div class="size-row">' +
+        '<button type="button" data-qr-size-step="-1">− 小さく</button>' +
+        '<span class="size-pct">' + pct + "%</span>" +
+        '<button type="button" data-qr-size-step="1">＋ 大きく</button>' +
+      "</div>" +
+      '<p class="field-note">' + sizeNote +
+      "ページ上ではQRコードを隠さないよう、＋−ボタンはこの編集画面だけに付けています。</p>" +
+      '<div class="tool-label">横の位置</div>' +
+      '<div class="align-seg three" role="group" aria-label="QRコードの横の位置">' + alignSeg + "</div>" +
+      '<div class="tool-label">QRコード（名前とURL）</div>' +
+      itemsHTML +
+      '<div style="margin-top:12px"><button type="button" class="import-open-btn" id="qrAddBtn">' +
+        "＋ URLを追加して横に並べる" +
+        "<small>複数のQRコードを、名前・URL付きで並べられます</small></button></div>" +
+      mergeSplitHTML +
+      '<p class="field-note">順番は、ページ上でブロック右上の<b>ドラッグ用ボタンを引っ張る</b>か、下の「上へ／下へ」で変えられます。' +
+      "共有テキストには名前とURLが入ります。</p>" +
+      commonToolsHTML(b);
+
+    function refreshPreview(){
+      var prev = document.getElementById("qrPreview");
+      if (!prev) return;
+      prev.innerHTML = qrRowHTML(b, b.items) +
+        '<div class="img-zoom">' +
+          '<button type="button" data-qr-zoom="-1" aria-label="QRコードを小さくする">−</button>' +
+          '<span class="zoom-pct">' + qrEffectivePct(b) + "%</span>" +
+          '<button type="button" data-qr-zoom="1" aria-label="QRコードを大きくする">＋</button>' +
+        "</div>";
+      wireZoom();
+    }
+    function wireZoom(){
+      Array.prototype.forEach.call(sheetBody.querySelectorAll("[data-qr-zoom]"), function(btn){
+        btn.addEventListener("click", function(e){
+          e.stopPropagation();
+          if (adjustQrSize(b, parseInt(btn.getAttribute("data-qr-zoom"),10))){
+            render(); save(); renderQrEditor(b);
+          }
+        });
+      });
+    }
+    wireZoom();
+    Array.prototype.forEach.call(sheetBody.querySelectorAll("[data-qr-size-step]"), function(btn){
+      btn.addEventListener("click", function(){
+        if (adjustQrSize(b, parseInt(btn.getAttribute("data-qr-size-step"),10))){
+          render(); save(); renderQrEditor(b);
+        }
+      });
+    });
+    Array.prototype.forEach.call(sheetBody.querySelectorAll("[data-qr-align]"), function(btn){
+      btn.addEventListener("click", function(){
+        b.align = btn.getAttribute("data-qr-align");
+        render(); save(); renderQrEditor(b);
+      });
+    });
+    Array.prototype.forEach.call(sheetBody.querySelectorAll("[data-qr-label]"), function(input){
+      input.addEventListener("input", function(){
+        var idx = parseInt(input.getAttribute("data-qr-label"),10);
+        b.items[idx].label = input.value;
+        render(); save(); refreshPreview();
+      });
+    });
+    Array.prototype.forEach.call(sheetBody.querySelectorAll("[data-qr-url]"), function(input){
+      input.addEventListener("input", function(){
+        var idx = parseInt(input.getAttribute("data-qr-url"),10);
+        b.items[idx].url = input.value;
+        render(); save(); refreshPreview();
+        var box = sheetBody.querySelector('[data-qr-status="' + idx + '"]');
+        if (box) box.innerHTML = qrStatusHTML(b.items[idx]);
+      });
+    });
+    Array.prototype.forEach.call(sheetBody.querySelectorAll("[data-qr-act]"), function(btn){
+      btn.addEventListener("click", function(){
+        var idx = parseInt(btn.getAttribute("data-qr-idx"),10);
+        var act = btn.getAttribute("data-qr-act");
+        if (act === "del" && b.items.length > 1) b.items.splice(idx, 1);
+        else if (act === "up" && idx > 0){
+          var t = b.items[idx-1]; b.items[idx-1] = b.items[idx]; b.items[idx] = t;
+        } else if (act === "down" && idx < b.items.length-1){
+          var t2 = b.items[idx+1]; b.items[idx+1] = b.items[idx]; b.items[idx] = t2;
+        } else return;
+        render(); save(); renderQrEditor(b);
+      });
+    });
+    document.getElementById("qrAddBtn").addEventListener("click", function(){
+      if (b.items.length >= 12){ toast("QRコードは1つのブロックに12個までです"); return; }
+      b.items.push({label:"", url:""});
+      render(); save(); renderQrEditor(b);
+      var inputs = sheetBody.querySelectorAll(".qr-url-input");
+      var last = inputs[inputs.length-1];
+      if (last){
+        last.scrollIntoView({block:"center"});
+        try{ last.focus({preventScroll:true}); }catch(e){ last.focus(); }
+      }
+      toast("QRコードを追加しました（横に並びます）");
+    });
+    var mergeBtn = document.getElementById("qrMergeBtn");
+    if (mergeBtn) mergeBtn.addEventListener("click", function(){
+      pushHistory();
+      var i = blockIndex(b.id);
+      var prev = i > 0 ? state.blocks[i - 1] : null;
+      var next = (i >= 0 && i < state.blocks.length - 1) ? state.blocks[i + 1] : null;
+      var combined = [];
+      if (prev && prev.type === "qr") combined = combined.concat(prev.items || []);
+      combined = combined.concat(b.items);
+      if (next && next.type === "qr") combined = combined.concat(next.items || []);
+      var filled = combined.filter(qrItemFilled);
+      b.items = filled.length ? filled : [{label:"", url:""}];
+      delete b.qrStacked;
+      if (next && next.type === "qr") state.blocks.splice(blockIndex(next.id), 1);
+      if (prev && prev.type === "qr") state.blocks.splice(blockIndex(prev.id), 1);
+      render(); save(); renderQrEditor(b);
+      toast("横に並べました");
+    });
+    var splitBtn = document.getElementById("qrSplitBtn");
+    if (splitBtn) splitBtn.addEventListener("click", function(){
+      if (b.items.length <= 1) return;
+      pushHistory();
+      var rest = b.items.slice(1);
+      b.items = [b.items[0]];
+      b.qrStacked = true;
+      var newBlocks = rest.map(function(item){
+        return {id:uid(), type:"qr", align:alignOf(b), qrPct:qrPct(b),
+                qrStacked:true, items:[item]};
+      });
+      var args = [blockIndex(b.id) + 1, 0].concat(newBlocks);
+      Array.prototype.splice.apply(state.blocks, args);
+      render(); save(); renderQrEditor(b);
+      toast("縦に分けました");
+    });
+    wireCommonTools(b);
+    sheetBody.scrollTop = scroll;
   }
 
   /* ---------------- table editor ---------------- */
@@ -1398,6 +3249,10 @@
       gridHTML(b, evaluated, false) +
       '<div class="calc-actions" id="calcActions"></div>' +
       '<p class="field-note">計算は式を書かずに作れます。結果を入れたいセルをタップして選び、上のボタンから関数（合計／＋／－／×／÷）と対象セルをタップで選んでください。元のセルの数字が変われば結果も自動で計算し直します。計算が入ったセルは色付きで、タップすると内容の確認・変更・解除ができます。</p>' +
+      '<div class="tool-label">リストから入れる</div>' +
+      '<button type="button" class="import-open-btn" id="importOpenBtn">' +
+        (tableHasContent(b) ? "リストを貼って作り直す" : "リストを貼って表に入れる") +
+        "<small>名前と値のリスト／人数リスト／Excelからコピーした表</small></button>" +
       '<div class="tool-label">行・列</div>' +
       '<div class="tool-grid">' +
         '<button type="button" class="tool-btn" data-tbl="addrow">＋ 行を追加</button>' +
@@ -1438,6 +3293,10 @@
       });
     });
     updateCalcActions(b);
+    var importBtn = document.getElementById("importOpenBtn");
+    if (importBtn) importBtn.addEventListener("click", function(){
+      openListImportForBlock(b.id);
+    });
 
     Array.prototype.forEach.call(sheetBody.querySelectorAll("[data-tbl]"), function(btn){
       btn.addEventListener("click", function(){
@@ -1746,12 +3605,16 @@
       "<ul>" +
       "<li><b>全体表示</b>はA4縦1ページがそのまま見える縮尺です。ページに収まらなくなると自動で次のページへ送られます。</li>" +
       "<li>ブロックを<b>タップ</b>すると、下から大きく開いて編集できます。小さな場所をピンポイントで触る必要はありません。</li>" +
-      "<li>文章ブロックと表ブロックは<b>上から順に積む</b>だけ。自由配置をしないので、重なったり崩れたりしません。順番は編集画面の「上へ／下へ」で入れ替えます。</li>" +
+      "<li>文章・表・画像・QRコードのブロックは<b>上から順に積む</b>だけ。自由配置をしないので、重なったり崩れたりしません。順番はブロック右上の<b>ドラッグ用ボタンを引っ張る</b>か、編集画面の「上へ／下へ」で入れ替えます。</li>" +
+      "<li>文字の配置は、見出し・本文・箇条書きごとに<b>左寄せ／中央／右寄せ／均等割付</b>をボタンで切り替えられます。印刷にもそのまま反映されます。</li>" +
+      "<li>画像は「＋画像」から<b>ファイル選択</b>または<b>カメラ撮影</b>で貼れます。最初は用紙幅いっぱいで、画像の上の<b>＋−ボタン</b>で縦横比そのまま拡大・縮小、横の位置は左寄せ・中央・右寄せから選べます。大きな写真は保存容量のため自動で縮小・圧縮されます。</li>" +
+      "<li>URLは「＋QRコード」で<b>QRコード</b>にして貼れます。名前とURLを入力するとQRコードが自動で作られ、各QRの下に<b>名前とURL</b>が表示されるので、どのQRがどのURLか分かります。「＋ URLを追加して横に並べる」や、QRの直後でもう一度「＋QRコード」を押すと複数のQRが横に並び、個数に合わせて自動で縮小します（4個までは横1列、5個以上は次の行へ折り返し）。大きさは編集画面の<b>＋−</b>で、横並びが崩れる手前まで大きくでき、横の位置は左寄せ・中央・右寄せで調整できます。上下に分かれたQRは、編集画面の「隣のQRコードと横に並べる」でまとめ直せます。QRコードはアプリの中で作るのでオフラインでも作れて、印刷・PDFにも入ります。長すぎるURL（213バイト超）はQRコードにできないので、短縮URLを使ってください。</li>" +
       "<li>表の計算は<b>式を書きません</b>。結果を入れたいセルをタップして選び、「計算を入れる」から関数（<b>合計／＋／－／×／÷</b>）を選んで、対象セルをタップするだけです。合計は複数セル、＋－×÷はセルとセルの計算です。</li>" +
       "<li>計算が入ったセルは色付きで表示されます。タップすると内容（例：合計（A2〜A4））を確認でき、変更・解除もできます。元のセルの数字が変われば、結果も自動で計算し直します。</li>" +
+      "<li>表は<b>リストから作る</b>こともできます。「＋表」から選んで、名前と値のリスト（例：りんご 120）を貼り付けると、1行が表の1行になります。区切りはスペース・カンマ・タブを自動判定し、Excelからコピーした表も貼れます。「KEN 2 人」「AOMI 1 人 ＋１人」のような人数リストは、名前・人数・備考に分けて人数だけを数字にします。プレビューで見出し行と合計行を選んでから確定できます。作った後の表も、編集画面の「リストを貼って作り直す」から入れ替えられます。</li>" +
       "<li>表の幅は「幅いっぱい／半分の幅」を選べます。文章は横に回り込まないので、レイアウトは崩れません。</li>" +
       "<li>文書は<b>この端末のブラウザ内</b>に自動保存されます。別の端末には引き継がれません。</li>" +
-      "<li><b>共有</b>は文章＋表（タブ区切り）のテキストを送ります。<b>印刷・PDF</b>はA4で印刷／PDF保存できます。</li>" +
+      "<li><b>共有</b>は文章＋表（タブ区切り）のテキストを送ります。QRコードは名前とURLが入ります。画像は共有テキストに入りません（その旨の表示が入ります）。<b>印刷・PDF</b>は画像・QRコードも含めてA4で印刷／PDF保存できます。</li>" +
       "</ul>" +
       '<div class="modal-btns"><button type="button" id="mClose" class="primary">閉じる</button>' +
       '<button type="button" id="mNew">新規文書にする</button></div>'
@@ -1773,7 +3636,22 @@
     var lines = [];
     if (state.title.trim()){ lines.push(state.title.trim()); lines.push(""); }
     state.blocks.forEach(function(b){
-      if (b.type === "table"){
+      if (b.type === "image"){
+        lines.push("［画像：共有テキストには含まれません。印刷・PDFには入ります］");
+        lines.push("");
+      } else if (b.type === "qr"){
+        var qrLines = [];
+        (b.items || []).forEach(function(item){
+          var content = qrContentUrl(item.url);
+          if (!content) return;
+          var label = String(item.label || "").trim() || qrHostname(content);
+          qrLines.push(label ? label + "：" + content : content);
+        });
+        if (qrLines.length){
+          qrLines.forEach(function(l){ lines.push(l); });
+          lines.push("");
+        }
+      } else if (b.type === "table"){
         var evaluated = evalTable(b);
         evaluated.forEach(function(row){
           lines.push(row.map(function(cell){ return cell.display; }).join("\t"));
@@ -1802,8 +3680,10 @@
     copyFallback(text);
   });
   function copyFallback(text){
+    var hasImage = state.blocks.some(function(b){ return b.type === "image"; });
     showModal("<h2>共有テキスト</h2>" +
-      "<p>下の文面をコピーして、LINEやメールに貼ってください。表はタブ区切りなので、Excelにも貼れます。</p>" +
+      "<p>下の文面をコピーして、LINEやメールに貼ってください。表はタブ区切りなので、Excelにも貼れます。" +
+      (hasImage ? "<b>画像は共有テキストに入りません</b>（印刷・PDFには入ります）。" : "") + "</p>" +
       '<textarea id="shareArea" readonly>'+esc(text)+"</textarea>" +
       '<div class="modal-btns"><button type="button" id="mCopy" class="primary">コピーする</button>' +
       '<button type="button" id="mClose2">閉じる</button></div>');

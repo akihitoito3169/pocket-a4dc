@@ -93,6 +93,25 @@
   }
   .hint b{color:var(--ui-text);}
 
+  /* small hint when the phone is held the other way than the document */
+  .orient-hint{
+    max-width:860px; margin:10px auto 0; padding:0 14px;
+    display:flex; justify-content:center;
+  }
+  .orient-hint[hidden]{display:none;}
+  .orient-hint-in{
+    display:inline-flex; align-items:center; gap:8px;
+    background:var(--accent-soft); color:var(--accent);
+    border:1px solid var(--accent); border-radius:999px;
+    padding:6px 8px 6px 14px; font-size:13px; font-weight:700; line-height:1.45;
+  }
+  .orient-hint-in button{
+    width:30px; height:30px; min-height:30px; border-radius:999px;
+    font-size:16px; line-height:1; color:var(--accent); flex:none;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .orient-hint-in button:active{background:var(--ui);}
+
   /* ---------- A4 pages ---------- */
   .pages{padding:16px 0 8px; display:flex; flex-direction:column; align-items:center; gap:22px;}
   .page{
@@ -100,6 +119,55 @@
     width:min(94vw,600px); aspect-ratio:210/297;
     box-shadow:var(--shadow); border-radius:3px;
     container-type:inline-size; overflow:hidden; flex:none;
+  }
+  /* A4 landscape document: the sheet is 297mm wide, so it is shown wider.
+     Font sizes below are scaled by 210/297 so text keeps the same size
+     on paper as in a portrait document (only the line gets longer). */
+  @media screen{
+    body.doc-landscape .page{width:min(96vw,900px); aspect-ratio:297/210;}
+    body.doc-landscape.readable .page{aspect-ratio:auto;}
+    body.doc-landscape:not(.readable) .page-inner{padding:calc(6.5cqw*.7071) calc(6.5cqw*.7071) calc(8cqw*.7071);}
+    body.doc-landscape:not(.readable) .page-num{bottom:calc(2.2cqw*.7071); font-size:calc(2.2cqw*.7071);}
+    body.doc-landscape:not(.readable) .frag.gap{margin-top:calc(3.6cqw*.7071);}
+    body.doc-landscape:not(.readable) .blk-heading1{font-size:calc(4.7cqw*.7071);}
+    body.doc-landscape:not(.readable) .blk-heading2{
+      font-size:calc(3.6cqw*.7071);
+      border-bottom-width:calc(.45cqw*.7071); padding-bottom:calc(1cqw*.7071);
+    }
+    body.doc-landscape:not(.readable) .blk-text{font-size:calc(2.72cqw*.7071);}
+    body.doc-landscape:not(.readable) .blk-list-item{
+      font-size:calc(2.72cqw*.7071);
+      padding-left:calc(4.2cqw*.7071); text-indent:calc(-2.6cqw*.7071);
+    }
+    body.doc-landscape:not(.readable) .blk-list-item.cont{text-indent:0;}
+    body.doc-landscape:not(.readable) .autoqr-head-wrap{padding-bottom:calc(2.4cqw*.7071);}
+    body.doc-landscape:not(.readable) .blk-autoqr-head{
+      font-size:calc(3.2cqw*.7071);
+      border-bottom-width:calc(.45cqw*.7071); padding-bottom:calc(1cqw*.7071);
+    }
+    body.doc-landscape:not(.readable) .blk-qr{gap:calc(2.6cqw*.7071);}
+    body.doc-landscape:not(.readable) .qr-placeholder{
+      font-size:calc(2.4cqw*.7071); padding:calc(2cqw*.7071);
+    }
+    body.doc-landscape:not(.readable) .qr-label{
+      font-size:calc(2.62cqw*.7071); margin-top:calc(1.3cqw*.7071);
+    }
+    body.doc-landscape:not(.readable) .qr-url{
+      font-size:calc(2.05cqw*.7071); margin-top:calc(.4cqw*.7071);
+      padding:0 calc(.4cqw*.7071);
+    }
+    body.doc-landscape:not(.readable) .guide{
+      padding:calc(5cqw*.7071); font-size:calc(2.9cqw*.7071);
+    }
+    body.doc-landscape:not(.readable) table.blk-table{font-size:calc(2.58cqw*.7071);}
+    body.doc-landscape:not(.readable) table.blk-table td,
+    body.doc-landscape:not(.readable) table.blk-table th{
+      border-width:calc(.28cqw*.7071);
+      padding:calc(1.5cqw*.7071) calc(1.8cqw*.7071);
+    }
+    body.doc-landscape:not(.readable) table.blk-table td.calc::after{
+      border-width:0 calc(1.7cqw*.7071) calc(1.7cqw*.7071) 0;
+    }
   }
   .page-inner{padding:6.5cqw 6.5cqw 8cqw; height:100%;}
   .page-num{
@@ -136,6 +204,17 @@
   }
   .blk-list-item::before{content:"・"; font-weight:700;}
   .blk-list-item.cont::before{content:""; }
+  .blk-list-item.cont{text-indent:0;}
+  /* URL in the text + its auto-QR number, e.g. https://example.com/ ←①
+     The number is display-only; it is never part of the typed text. */
+  .url-ref{overflow-wrap:anywhere;}
+  .url-num{color:#0b6e63; font-weight:800; white-space:nowrap; margin-left:.08em;}
+  /* heading above the auto-generated QR codes at the end of the document */
+  .autoqr-head-wrap{padding-bottom:2.4cqw;}
+  .blk-autoqr-head{
+    font-size:3.2cqw; font-weight:800; line-height:1.45; margin:0;
+    border-bottom:.45cqw solid var(--accent); padding-bottom:1cqw;
+  }
   /* text alignment (per block) */
   .align-left{text-align:left;}
   .align-center{text-align:center;}
@@ -187,16 +266,26 @@
   .qr-label{
     font-size:2.62cqw; font-weight:700; line-height:1.45; margin-top:1.3cqw;
     overflow-wrap:anywhere; white-space:pre-wrap;
+    /* a very long name must not push the code itself off the page */
+    display:-webkit-box; -webkit-line-clamp:4; -webkit-box-orient:vertical; overflow:hidden;
   }
   .qr-url{
     font-size:2.05cqw; line-height:1.45; color:var(--ink-sub); margin-top:.4cqw;
     overflow-wrap:anywhere; word-break:break-all; padding:0 .4cqw;
   }
+  body.readable .blk-list-item.cont{text-indent:0;}
+  body.readable .autoqr-head-wrap{padding-bottom:12px;}
+  body.readable .blk-autoqr-head{font-size:17px; border-bottom-width:2.5px; padding-bottom:5px;}
   body.readable .qr-placeholder{font-size:13px; padding:12px;}
   body.readable .qr-label{font-size:15px; margin-top:7px;}
   body.readable .qr-url{font-size:12.5px; margin-top:2px;}
+  /* QR preview inside the editor sheet is not on a page, so use plain px
+     (selector weight matches the landscape page rules above) */
+  body .sheet .qr-editor-preview .qr-placeholder{font-size:13px; padding:12px;}
+  body .sheet .qr-editor-preview .qr-label{font-size:15px; margin-top:7px;}
+  body .sheet .qr-editor-preview .qr-url{font-size:12.5px; margin-top:2px;}
   .qr-editor-preview{position:relative;}
-  .qr-editor-preview .blk-qr{gap:12px;}
+  body .sheet .qr-editor-preview .blk-qr{gap:12px;}
   .qr-edit-item{
     border:1.5px solid var(--ui-line); border-radius:12px;
     padding:12px; margin-top:10px; background:var(--ui);
@@ -241,6 +330,10 @@
   .frag.drop-after{box-shadow:inset 0 -4px 0 var(--accent);}
   body.block-dragging{-webkit-user-select:none; user-select:none;}
   body.print-preview .img-zoom, body.print-preview .drag-handle{display:none;}
+  /* empty-block placeholders are editing aids, not document content:
+     keep their height (spacing) but hide the words in preview / print */
+  body.print-preview .empty-note{visibility:hidden;}
+  body.print-preview .qr-item:has(.qr-placeholder){visibility:hidden;}
   body.readable .blk-heading1{font-size:24px;}
   body.readable .blk-heading2{font-size:19px; border-bottom-width:2.5px; padding-bottom:5px;}
   body.readable .blk-text, body.readable .blk-list-item{font-size:16px;}
@@ -284,6 +377,82 @@
     position:absolute; left:-10000px; top:0; visibility:hidden;
     container-type:inline-size; background:var(--paper); color:var(--ink);
     pointer-events:none;
+  }
+  body.readable .measure .page-inner{padding:6.5cqw 6.5cqw 8cqw; height:auto;}
+  body.readable .measure .blk-heading1{font-size:4.7cqw;}
+  body.readable .measure .blk-heading2{
+    font-size:3.6cqw; border-bottom-width:.45cqw; padding-bottom:1cqw;
+  }
+  body.readable .measure .blk-text{font-size:2.72cqw;}
+  body.readable .measure .blk-list-item{
+    font-size:2.72cqw; padding-left:4.2cqw; text-indent:-2.6cqw;
+  }
+  body.readable .measure .blk-list-item.align-center,
+  body.readable .measure .blk-list-item.align-right{padding-left:0; text-indent:0;}
+  body.readable .measure .blk-list-item.cont{text-indent:0;}
+  body.readable .measure .autoqr-head-wrap{padding-bottom:2.4cqw;}
+  body.readable .measure .blk-autoqr-head{
+    font-size:3.2cqw; border-bottom-width:.45cqw; padding-bottom:1cqw;
+  }
+  body.readable .measure .blk-qr{gap:2.6cqw;}
+  body.readable .measure .qr-placeholder{font-size:2.4cqw; padding:2cqw;}
+  body.readable .measure .qr-label{font-size:2.62cqw; margin-top:1.3cqw;}
+  body.readable .measure .qr-url{font-size:2.05cqw; margin-top:.4cqw; padding:0 .4cqw;}
+  body.readable .measure .guide{font-size:2.9cqw; padding:5cqw;}
+  body.readable .measure table.blk-table{font-size:2.58cqw;}
+  body.readable .measure table.blk-table.half{width:52%;}
+  body.readable .measure table.blk-table td,
+  body.readable .measure table.blk-table th{
+    border-width:.28cqw; padding:1.5cqw 1.8cqw;
+  }
+  body.readable .measure table.blk-table td.calc::after{
+    border-width:0 1.7cqw 1.7cqw 0;
+  }
+  /* landscape measuring: same 210/297 shrink even in readable view
+     (these come after the readable rules so they win when both apply) */
+  body.doc-landscape .measure .page-inner{
+    padding:calc(6.5cqw*.7071) calc(6.5cqw*.7071) calc(8cqw*.7071);
+  }
+  body.doc-landscape .measure .blk-heading1{font-size:calc(4.7cqw*.7071);}
+  body.doc-landscape .measure .blk-heading2{
+    font-size:calc(3.6cqw*.7071);
+    border-bottom-width:calc(.45cqw*.7071); padding-bottom:calc(1cqw*.7071);
+  }
+  body.doc-landscape .measure .blk-text{font-size:calc(2.72cqw*.7071);}
+  body.doc-landscape .measure .blk-list-item{
+    font-size:calc(2.72cqw*.7071);
+    padding-left:calc(4.2cqw*.7071); text-indent:calc(-2.6cqw*.7071);
+  }
+  body.doc-landscape .measure .blk-list-item.align-center,
+  body.doc-landscape .measure .blk-list-item.align-right{padding-left:0; text-indent:0;}
+  body.doc-landscape .measure .blk-list-item.cont{text-indent:0;}
+  body.doc-landscape .measure .autoqr-head-wrap{padding-bottom:calc(2.4cqw*.7071);}
+  body.doc-landscape .measure .blk-autoqr-head{
+    font-size:calc(3.2cqw*.7071);
+    border-bottom-width:calc(.45cqw*.7071); padding-bottom:calc(1cqw*.7071);
+  }
+  body.doc-landscape .measure .blk-qr{gap:calc(2.6cqw*.7071);}
+  body.doc-landscape .measure .qr-placeholder{
+    font-size:calc(2.4cqw*.7071); padding:calc(2cqw*.7071);
+  }
+  body.doc-landscape .measure .qr-label{
+    font-size:calc(2.62cqw*.7071); margin-top:calc(1.3cqw*.7071);
+  }
+  body.doc-landscape .measure .qr-url{
+    font-size:calc(2.05cqw*.7071); margin-top:calc(.4cqw*.7071);
+    padding:0 calc(.4cqw*.7071);
+  }
+  body.doc-landscape .measure .guide{
+    padding:calc(5cqw*.7071); font-size:calc(2.9cqw*.7071);
+  }
+  body.doc-landscape .measure table.blk-table{font-size:calc(2.58cqw*.7071);}
+  body.doc-landscape .measure table.blk-table td,
+  body.doc-landscape .measure table.blk-table th{
+    border-width:calc(.28cqw*.7071);
+    padding:calc(1.5cqw*.7071) calc(1.8cqw*.7071);
+  }
+  body.doc-landscape .measure table.blk-table td.calc::after{
+    border-width:0 calc(1.7cqw*.7071) calc(1.7cqw*.7071) 0;
   }
 
   /* ---------- bottom add bar ---------- */
@@ -603,9 +772,38 @@
   }
   .toast.on{opacity:1; transform:translate(-50%,0);}
 
+  /* phone held sideways: height is scarce, so compress the chrome and
+     give the page / editor the room (landscape documents live here) */
+  @media screen and (orientation:landscape) and (max-height:600px){
+    body{padding-bottom:calc(86px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));}
+    .toolbar{
+      display:flex; align-items:center; flex-wrap:wrap; gap:6px 10px;
+      padding:6px 10px;
+    }
+    .tb-row{flex:1 1 280px; max-width:none; margin:0;}
+    .tb-row + .tb-row{margin-top:0; flex:0 1 auto;}
+    #docTitle{height:40px;}
+    .tb-btn{height:40px;}
+    .seg button{height:38px;}
+    .hint{display:none;}
+    .orient-hint{margin-top:8px;}
+    .pages{padding-top:10px; gap:16px;}
+    .addbar{padding-top:7px; padding-bottom:calc(7px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));}
+    .addbar-in{grid-template-columns:repeat(6,1fr); max-width:none;}
+    .add-btn{height:46px;}
+    .toast{bottom:calc(84px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));}
+    .sheet{max-height:96dvh;}
+    .sheet-head{padding:10px 14px 8px;}
+    .big-text{min-height:84px;}
+    .import-text{min-height:96px;}
+  }
+  @media screen and (orientation:landscape) and (min-width:760px){
+    .sheet{width:min(920px,96vw);}
+  }
+
   /* print preview mode */
   .print-bar{display:none;}
-  body.print-preview .toolbar, body.print-preview .addbar, body.print-preview .hint{display:none;}
+  body.print-preview .toolbar, body.print-preview .addbar, body.print-preview .hint, body.print-preview .orient-hint{display:none;}
   body.print-preview{padding-bottom:20px;}
   body.print-preview .print-bar{
     display:flex; gap:8px; align-items:center; flex-wrap:wrap;
@@ -616,36 +814,104 @@
   body.print-preview .print-bar b{color:var(--ui-text);}
   body.print-preview .frag{cursor:default;}
 
+  /* Print uses the exact same cqw metrics as the on-screen page (the
+     container is the sheet itself), so what paginate() measured on
+     screen is what lands on paper. In landscape the same 210/297 shrink
+     as on screen is applied: the sheet is 297mm wide, so unscaled cqw
+     sizes would print about 41% larger than in a portrait document and
+     overflow the page breaks computed on screen. Selectors are rooted
+     at #pages so the "readable" view's px sizes cannot leak into print. */
   @media print{
     @page{size:A4 portrait; margin:0;}
     body{background:#fff; padding:0 !important;}
-    .toolbar,.addbar,.hint,.print-bar,.backdrop,.sheet,.modal-wrap,.toast,.measure,.img-zoom,.drag-handle{display:none !important;}
+    .toolbar,.addbar,.hint,.orient-hint,.print-bar,.backdrop,.sheet,.modal-wrap,.toast,.measure,.img-zoom,.drag-handle{display:none !important;}
     .pages{padding:0; gap:0; display:block;}
-    .page{
+    #pages .page{
       width:210mm; height:297mm; aspect-ratio:auto; overflow:hidden;
       box-shadow:none; border-radius:0; page-break-after:always; break-after:page;
     }
-    .page:last-child{page-break-after:auto; break-after:auto;}
-    .page-inner{padding:15mm 15mm 18mm; height:100%;}
-    .page-num{position:absolute; bottom:9mm; font-size:9pt;}
-    .frag{cursor:default;}
-    .frag.gap{margin-top:5mm;}
-    .blk-heading1{font-size:20pt;}
-    .blk-heading2{font-size:14.5pt; border-bottom-width:.7mm; padding-bottom:1.4mm;}
-    .blk-text,.blk-list-item{font-size:12pt; line-height:1.8;}
-    .blk-list-item{padding-left:7mm; text-indent:-4.5mm;}
-    table.blk-table{font-size:11pt;}
-    table.blk-table td, table.blk-table th{border-width:.35mm; padding:2.2mm 2.6mm;}
-    table.blk-table td.calc::after{display:none;}
-    .blk-qr{gap:5mm;}
-    .qr-item svg{border:none;}
-    .qr-placeholder{font-size:10pt; padding:4mm;}
-    .qr-label{font-size:11pt; margin-top:2mm;}
-    .qr-url{font-size:8.5pt; margin-top:.8mm;}
-    .guide{display:none;}
+    /* @page size itself is switched by #pageOrientationStyle */
+    body.doc-landscape #pages .page{width:297mm; height:210mm; aspect-ratio:auto;}
+    #pages .page:last-child{page-break-after:auto; break-after:auto;}
+    #pages .page-inner{padding:6.5cqw 6.5cqw 8cqw; height:100%;}
+    #pages .page-num{
+      position:absolute; left:0; right:0; bottom:2.2cqw; padding:0;
+      font-size:2.2cqw; text-align:center;
+    }
+    #pages .frag{cursor:default;}
+    #pages .frag.gap{margin-top:3.6cqw;}
+    #pages .blk-heading1{font-size:4.7cqw;}
+    #pages .blk-heading2{font-size:3.6cqw; border-bottom-width:.45cqw; padding-bottom:1cqw;}
+    #pages .blk-text{font-size:2.72cqw; line-height:1.75;}
+    #pages .blk-list-item{
+      font-size:2.72cqw; line-height:1.7;
+      padding-left:4.2cqw; text-indent:-2.6cqw;
+    }
+    #pages .blk-list-item.align-center,
+    #pages .blk-list-item.align-right{padding-left:0; text-indent:0;}
+    #pages .blk-list-item.cont{text-indent:0;}
+    #pages .autoqr-head-wrap{padding-bottom:2.4cqw;}
+    #pages .blk-autoqr-head{
+      font-size:3.2cqw; border-bottom-width:.45cqw; padding-bottom:1cqw;
+    }
+    #pages .empty-note{visibility:hidden;}
+    #pages .qr-item:has(.qr-placeholder){visibility:hidden;}
+    #pages table.blk-table{font-size:2.58cqw;}
+    #pages table.blk-table.half{width:52%;}
+    #pages table.blk-table td, #pages table.blk-table th{
+      border-width:.28cqw; padding:1.5cqw 1.8cqw;
+    }
+    #pages table.blk-table td.calc::after{display:none;}
+    #pages .blk-qr{gap:2.6cqw;}
+    #pages .qr-item svg{border:none;}
+    #pages .qr-placeholder{font-size:2.4cqw; padding:2cqw;}
+    #pages .qr-label{font-size:2.62cqw; margin-top:1.3cqw;}
+    #pages .qr-url{font-size:2.05cqw; margin-top:.4cqw; padding:0 .4cqw;}
+    #pages .guide{display:none;}
+    /* A4 landscape: same 210/297 shrink as the screen rules above, so
+       text keeps the same physical size as a portrait document. */
+    body.doc-landscape #pages .page-inner{padding:calc(6.5cqw*.7071) calc(6.5cqw*.7071) calc(8cqw*.7071);}
+    body.doc-landscape #pages .page-num{bottom:calc(2.2cqw*.7071); font-size:calc(2.2cqw*.7071);}
+    body.doc-landscape #pages .frag.gap{margin-top:calc(3.6cqw*.7071);}
+    body.doc-landscape #pages .blk-heading1{font-size:calc(4.7cqw*.7071);}
+    body.doc-landscape #pages .blk-heading2{
+      font-size:calc(3.6cqw*.7071);
+      border-bottom-width:calc(.45cqw*.7071); padding-bottom:calc(1cqw*.7071);
+    }
+    body.doc-landscape #pages .blk-text{font-size:calc(2.72cqw*.7071);}
+    body.doc-landscape #pages .blk-list-item{
+      font-size:calc(2.72cqw*.7071);
+      padding-left:calc(4.2cqw*.7071); text-indent:calc(-2.6cqw*.7071);
+    }
+    body.doc-landscape #pages .blk-list-item.align-center,
+    body.doc-landscape #pages .blk-list-item.align-right{padding-left:0; text-indent:0;}
+    body.doc-landscape #pages .blk-list-item.cont{text-indent:0;}
+    body.doc-landscape #pages .autoqr-head-wrap{padding-bottom:calc(2.4cqw*.7071);}
+    body.doc-landscape #pages .blk-autoqr-head{
+      font-size:calc(3.2cqw*.7071);
+      border-bottom-width:calc(.45cqw*.7071); padding-bottom:calc(1cqw*.7071);
+    }
+    body.doc-landscape #pages .blk-qr{gap:calc(2.6cqw*.7071);}
+    body.doc-landscape #pages .qr-placeholder{
+      font-size:calc(2.4cqw*.7071); padding:calc(2cqw*.7071);
+    }
+    body.doc-landscape #pages .qr-label{
+      font-size:calc(2.62cqw*.7071); margin-top:calc(1.3cqw*.7071);
+    }
+    body.doc-landscape #pages .qr-url{
+      font-size:calc(2.05cqw*.7071); margin-top:calc(.4cqw*.7071);
+      padding:0 calc(.4cqw*.7071);
+    }
+    body.doc-landscape #pages table.blk-table{font-size:calc(2.58cqw*.7071);}
+    body.doc-landscape #pages table.blk-table td,
+    body.doc-landscape #pages table.blk-table th{
+      border-width:calc(.28cqw*.7071);
+      padding:calc(1.5cqw*.7071) calc(1.8cqw*.7071);
+    }
     *{-webkit-print-color-adjust:exact; print-color-adjust:exact;}
   }
 </style>
+<style id="pageOrientationStyle">@page{size:A4 portrait; margin:0;}</style>
 </head>
 <body>
 
@@ -660,18 +926,26 @@
       <button type="button" id="viewWhole" class="on">全体</button>
       <button type="button" id="viewReadable">読みやすく</button>
     </div>
+    <div class="seg" role="group" aria-label="用紙の向き">
+      <button type="button" id="orientPortrait" class="on" aria-pressed="true">A4縦</button>
+      <button type="button" id="orientLandscape" aria-pressed="false">A4横</button>
+    </div>
     <button class="tb-btn" id="shareBtn" type="button">共有</button>
     <button class="tb-btn primary" id="printBtn" type="button">印刷・PDF</button>
-    <div class="tb-meta"><span id="pageInfo">A4・1ページ</span><br><span id="saveInfo">この端末に自動保存</span></div>
+    <div class="tb-meta"><span id="pageInfo">A4縦・1ページ</span><br><span id="saveInfo">この端末に自動保存</span></div>
   </div>
 </header>
 
+<div class="orient-hint" id="orientHint" hidden>
+  <span class="orient-hint-in"><span id="orientHintText"></span><button type="button" id="orientHintClose" aria-label="案内を閉じる">×</button></span>
+</div>
+
 <div class="print-bar">
-  <span><b>印刷プレビュー</b>　この画面のまま、ブラウザや端末のメニューから「印刷」を選び、送信先を「PDFに保存」にするとA4のPDFになります。</span>
+  <span id="printBarText"><b>印刷プレビュー</b>　この画面のまま、ブラウザや端末のメニューから「印刷」を選び、送信先を「PDFに保存」にするとA4縦のPDFになります。</span>
   <button class="tb-btn primary" id="exitPrintBtn" type="button">編集に戻る</button>
 </div>
 
-<p class="hint"><b>ブロックをタップ</b>すると大きく編集できます。文字は左寄せ・中央・右寄せ・均等割付に切り替えられます。文章・表・画像・QRコードは上から順に積み上がるので重なって崩れず、順番はブロック右上の<b>ドラッグ用ボタンを引っ張って</b>入れ替えられます。画像は「＋画像」からファイル選択・カメラ撮影で貼れて、画像の上の<b>＋−</b>で大きさを調整できます。URLは「＋QRコード」でQRコードにして貼れます。もう一度押すと横に並び、個数に合わせて自動で縮小します。各QRの下に名前とURLが付きます。</p>
+<p class="hint"><b>ブロックをタップ</b>すると大きく編集できます。文字は左寄せ・中央・右寄せ・均等割付に切り替えられます。文章・表・画像・QRコードは上から順に積み上がるので重なって崩れず、順番はブロック右上の<b>ドラッグ用ボタンを引っ張って</b>入れ替えられます。画像は「＋画像」からファイル選択・カメラ撮影で貼れて、画像の上の<b>＋−</b>で大きさを調整できます。文章の中に<b>URLを書くと、文書の最後に「①のQR」「②のQR」と注釈付きでQRコードが自動で並び</b>、URLの直後にも<b>←①</b>のような番号が付きます。名前付きのQRを好きな場所に貼りたい時は「＋QRコード」を使ってください。用紙の向きは<b>「A4縦／A4横」ボタン</b>で切り替えられます。横の文書はスマホを横向きにすると大きく見えます。</p>
 
 <main class="pages" id="pages" aria-label="文書ページ"></main>
 
@@ -681,7 +955,7 @@
     <button class="add-btn" type="button" data-add="text">＋ 本文<small>文章</small></button>
     <button class="add-btn" type="button" data-add="list">＋ 箇条書き<small>1行1項目</small></button>
     <button class="add-btn" type="button" data-add="image">＋ 画像<small>写真・撮影</small></button>
-    <button class="add-btn" type="button" data-add="qr">＋ QRコード<small>URLを貼る</small></button>
+    <button class="add-btn" type="button" data-add="qr">＋ QRコード<small>名前付きで貼る</small></button>
     <button class="add-btn solid" type="button" data-add="table">＋ 表<small>計算できる</small></button>
   </div>
 </nav>
@@ -713,7 +987,9 @@
   var uidSeq = 1;
   function uid(){ return "b" + (Date.now().toString(36)) + (uidSeq++).toString(36); }
 
-  var state = { title:"", blocks:[] };
+  // orientation: "portrait" (A4縦) | "landscape" (A4横), saved with the document.
+  // Documents saved before this feature have no orientation -> portrait.
+  var state = { title:"", blocks:[], orientation:"portrait" };
   var viewMode = "whole"; // whole | readable
   var editingId = null;
   var selCell = { r:1, c:0 }; // selected cell in table editor
@@ -734,6 +1010,20 @@
   var toastEl = document.getElementById("toast");
   var toastTimer = null;
   var doneBtn = document.getElementById("doneBtn");
+  var orientPortraitBtn = document.getElementById("orientPortrait");
+  var orientLandscapeBtn = document.getElementById("orientLandscape");
+  var orientHintEl = document.getElementById("orientHint");
+  var orientHintText = document.getElementById("orientHintText");
+  var orientHintDismissedFor = ""; // mismatch key the user closed, this session only
+
+  function isLandscape(){ return state.orientation === "landscape"; }
+  function paperGeom(){ // mm
+    return isLandscape() ? { w:297, h:210 } : { w:210, h:297 };
+  }
+  // Text area inside the margins (side margins 13.65mm, top 13.65mm,
+  // bottom 16.8mm incl. page-number space), matching the cqw padding.
+  function textWidthMm(){ return paperGeom().w - 27.3; }
+  function availHeightMm(){ return paperGeom().h - 30.45; }
 
   function esc(s){
     return String(s == null ? "" : s)
@@ -759,7 +1049,10 @@
     if (b.align === "left" || b.align === "center" || b.align === "right" || b.align === "justify")
       return b.align;
     if (b.type === "heading") return b.level === 2 ? "left" : "center";
-    if (b.type === "text") return "justify";
+    // Default body text is left-aligned: each line is its own fragment,
+    // so justify + text-align-last:justify would stretch even short
+    // lines across the page. 均等割付 is available as an explicit choice.
+    if (b.type === "text") return "left";
     if (b.type === "image" || b.type === "qr") return "center";
     return "left";
   }
@@ -767,8 +1060,10 @@
     return (b.w > 0 && b.h > 0) ? b.h / b.w : 0.75;
   }
   // Largest width (% of the text width) that still fits one A4 page tall.
+  // Portrait: 266.55/182.7 = 145% of the text width; landscape is shorter
+  // and wider, so the cap drops (179.55/269.7 = 66%).
   function maxImagePct(b){
-    var cap = Math.floor(145 / imageRatio(b));
+    var cap = Math.floor(100 * (availHeightMm() / textWidthMm()) / imageRatio(b));
     return Math.max(15, Math.min(100, cap));
   }
   function imagePct(b){
@@ -818,10 +1113,20 @@
     if (perRow <= 1) return 64;
     return Math.floor((96 - 3 * (perRow - 1)) / perRow);
   }
+  // Height cap: a code plus its name/URL underneath must fit one page.
+  // Portrait this never bites (130% > the 64% row cap); landscape it
+  // limits one code to about 56% of the wider text width.
+  function qrHeightCapPct(){
+    return Math.floor(100 * (availHeightMm() - 28) / textWidthMm());
+  }
+  function qrMaxPct(b){
+    return Math.min(qrRowCap(qrPerRow(b)), qrHeightCapPct());
+  }
   // The width actually drawn: the stored size, capped so the row of codes
-  // always fits side by side even if an old document stored a big size.
+  // always fits side by side (and on one page) even if an old document
+  // stored a big size.
   function qrEffectivePct(b){
-    return Math.min(qrPct(b), qrRowCap(qrPerRow(b)));
+    return Math.min(qrPct(b), qrMaxPct(b));
   }
   function qrItemFilled(item){
     return !!(String(item.label || "").trim() || String(item.url || "").trim());
@@ -829,14 +1134,16 @@
   // Returns true when the size actually changed.
   function adjustQrSize(b, dir){
     var cur = qrEffectivePct(b);
-    var max = qrRowCap(qrPerRow(b));
+    var max = qrMaxPct(b);
     var min = Math.min(16, max);
     var next = dir > 0 ? Math.min(max, cur + 2) : Math.max(min, cur - 2);
     if (next === cur){
       toast(dir > 0
-        ? (qrCount(b) > 1
-            ? "これ以上大きくすると横並びが崩れるので、ここまでです"
-            : "これ以上大きくできません")
+        ? (qrHeightCapPct() < qrRowCap(qrPerRow(b))
+            ? "これ以上大きくできません（1ページに収まる最大です）"
+            : (qrCount(b) > 1
+                ? "これ以上大きくすると横並びが崩れるので、ここまでです"
+                : "これ以上大きくできません"))
         : "これ以上小さくできません");
       return false;
     }
@@ -873,7 +1180,8 @@
   }
   var qrSvgCache = {};
   function qrSvg(content, label){
-    if (qrSvgCache[content]) return qrSvgCache[content];
+    var cacheKey = content + "\n" + label;
+    if (qrSvgCache[cacheKey]) return qrSvgCache[cacheKey];
     var matrix = qrEncodeMatrix(content);
     if (!matrix) return null;
     var size = matrix.length, d = "";
@@ -891,7 +1199,7 @@
       '<rect x="-4" y="-4" width="' + (size+8) + '" height="' + (size+8) + '" fill="#ffffff"/>' +
       '<path d="' + d + '" fill="#000000" shape-rendering="crispEdges"/></svg>';
     if (Object.keys(qrSvgCache).length > 200) qrSvgCache = {};
-    qrSvgCache[content] = svg;
+    qrSvgCache[cacheKey] = svg;
     return svg;
   }
   function qrItemHTML(item, pct){
@@ -917,6 +1225,208 @@
   function qrRowHTML(b, items){
     return '<div class="blk-qr qr-' + alignOf(b) + '" data-per-row="' + qrPerRow(b) + '">' +
       items.map(function(item){ return qrItemHTML(item, qrEffectivePct(b)); }).join("") + "</div>";
+  }
+
+  /* ---------------- auto QR codes from URLs in the text ----------------
+     The whole document (headings, text, list items, table cells) is
+     scanned for URLs. Each distinct URL gets a number: the URL in the
+     text is followed by a display-only "←①", and the codes are gathered
+     at the very end of the document labelled "①のQR", "②のQR", ...
+     Nothing is stored: the section is derived on every render, so adding
+     or deleting a URL in the text updates it automatically, and the
+     numbers never become part of the typed text. URLs that already have
+     a hand-placed QR block are skipped so they are not duplicated. */
+  var autoQrEntries = [];   // [{num, url}] in first-appearance order
+  var autoQrByKey = {};     // normalized URL -> entry
+  function circledNumber(n){
+    if (n >= 1 && n <= 20) return String.fromCharCode(0x2460 + n - 1);   // ①-⑳
+    if (n >= 21 && n <= 35) return String.fromCharCode(0x3251 + n - 21); // ㉑-㉟
+    if (n >= 36 && n <= 50) return String.fromCharCode(0x32b1 + n - 36); // ㊱-㊿
+    return "(" + n + ")";
+  }
+  // ASCII URL characters only: Japanese punctuation / kana / kanji right
+  // after a URL in a sentence ("詳しくはhttps://example.comをご覧ください")
+  // therefore stay outside the match instead of becoming part of the URL.
+  var URL_RE_SOURCE = "(?:https?:\\/\\/|www\\.)" +
+    "[A-Za-z0-9\\-._~:\\/?#\\[\\]@!$&()*+,;=%]+";
+  function trimUrlMatch(raw){
+    var url = raw;
+    while (url.length){
+      var last = url.charAt(url.length - 1);
+      if (".,;:!?".indexOf(last) >= 0){ url = url.slice(0, -1); continue; }
+      if (last === ")" || last === "]" || last === "}"){
+        var open = last === ")" ? "(" : last === "]" ? "[" : "{";
+        var opens = url.split(open).length - 1;
+        var closes = url.split(last).length - 1;
+        if (closes > opens){ url = url.slice(0, -1); continue; }
+      }
+      break;
+    }
+    return url;
+  }
+  function urlAuthorityOk(content){
+    var m = /^https?:\/\/([^\/?#]*)/i.exec(content);
+    if (!m || !m[1]) return false;
+    var authority = m[1];
+    var at = authority.lastIndexOf("@");
+    var hostPort = at >= 0 ? authority.slice(at + 1) : authority;
+    if (!hostPort) return false;
+    var host = hostPort;
+    if (hostPort.charAt(0) === "["){           // IPv6 literal
+      var close = hostPort.indexOf("]");
+      if (close < 0) return false;
+      host = hostPort.slice(0, close + 1);
+      var rest = hostPort.slice(close + 1);
+      if (rest && !/^:\d{1,5}$/.test(rest)) return false;
+      return host.length > 2;
+    }
+    var colon = hostPort.lastIndexOf(":");
+    if (colon >= 0){
+      var port = hostPort.slice(colon + 1);
+      if (!/^\d{1,5}$/.test(port) || +port > 65535) return false;
+      host = hostPort.slice(0, colon);
+    }
+    if (!host || host.indexOf("..") >= 0) return false;
+    if (/^[.\-]/.test(host) || /[.\-]$/.test(host)) return false;
+    return /^[A-Za-z0-9\-]+(\.[A-Za-z0-9\-]+)*$/.test(host);
+  }
+  // Same URL written two ways (case, default port, trailing "/") is one QR.
+  function normalizeUrlKey(content){
+    var m = /^([a-zA-Z][a-zA-Z0-9+.\-]*:\/\/)([^\/?#]*)([\s\S]*)$/.exec(content);
+    if (!m) return content;
+    var scheme = m[1].toLowerCase();
+    var authority = m[2].toLowerCase();
+    if (scheme === "http://" && /:80$/.test(authority)) authority = authority.slice(0, -3);
+    if (scheme === "https://" && /:443$/.test(authority)) authority = authority.slice(0, -4);
+    var rest = m[3] === "/" ? "" : m[3];
+    return scheme + authority + rest;
+  }
+  // [{start, end, raw, content, key}] for every URL in a piece of text.
+  function findUrlMatches(text){
+    var out = [];
+    var re = new RegExp(URL_RE_SOURCE, "gi");
+    var m;
+    while ((m = re.exec(text)) !== null){
+      var raw = trimUrlMatch(m[0]);
+      if (!raw) continue;
+      var isWww = /^www\./i.test(raw);
+      var content = isWww ? "https://" + raw : raw;
+      // "www.example" without a further dot is not a usable address.
+      if (isWww && raw.slice(4).split(/[\/?#]/)[0].indexOf(".") < 0) continue;
+      if (!urlAuthorityOk(content)) continue;
+      out.push({ start:m.index, end:m.index + raw.length, raw:raw,
+                 content:content, key:normalizeUrlKey(content) });
+    }
+    return out;
+  }
+  function collectAutoQrs(){
+    var manualKeys = {};
+    state.blocks.forEach(function(b){
+      if (b.type !== "qr") return;
+      (b.items || []).forEach(function(item){
+        var content = qrContentUrl(item.url);
+        if (content) manualKeys[normalizeUrlKey(content)] = true;
+      });
+    });
+    var entries = [], byKey = {};
+    function scan(text){
+      findUrlMatches(String(text == null ? "" : text)).forEach(function(match){
+        if (manualKeys[match.key] || byKey[match.key]) return;
+        var entry = { num:entries.length + 1, url:match.content };
+        entries.push(entry);
+        byKey[match.key] = entry;
+      });
+    }
+    state.blocks.forEach(function(b){
+      if (b.type === "heading" || b.type === "text" || b.type === "list"){
+        scan(b.text);
+      } else if (b.type === "table"){
+        (b.rows || []).forEach(function(row, r){
+          (row || []).forEach(function(cell, c){
+            if (getCalc(b, r, c)) return;               // result cell, not typed text
+            var t = String(cell == null ? "" : cell);
+            if (t.trim().charAt(0) === "=") return;      // legacy formula cell
+            scan(t);
+          });
+        });
+      }
+      // image and hand-placed QR blocks contribute no text URLs
+    });
+    return { entries:entries, byKey:byKey };
+  }
+  function refreshAutoQrs(){
+    var found = collectAutoQrs();
+    autoQrEntries = found.entries;
+    autoQrByKey = found.byKey;
+    return autoQrEntries;
+  }
+  // Text with "←①" after each numbered URL (HTML / plain variants).
+  function annotateUrlHTML(text){
+    var str = String(text == null ? "" : text);
+    var matches = findUrlMatches(str);
+    if (!matches.length) return esc(str);
+    var html = "", pos = 0;
+    matches.forEach(function(match){
+      html += esc(str.slice(pos, match.start));
+      var entry = autoQrByKey[match.key];
+      if (entry){
+        var mark = circledNumber(entry.num);
+        html += '<span class="url-ref">' + esc(match.raw) +
+          '<span class="url-num" title="文書の最後の' + mark + 'のQR">←' + mark +
+          "</span></span>";
+      } else {
+        html += esc(match.raw);
+      }
+      pos = match.end;
+    });
+    return html + esc(str.slice(pos));
+  }
+  function annotateUrlPlain(text){
+    var str = String(text == null ? "" : text);
+    var matches = findUrlMatches(str);
+    if (!matches.length) return str;
+    var out = "", pos = 0;
+    matches.forEach(function(match){
+      out += str.slice(pos, match.start) + match.raw;
+      var entry = autoQrByKey[match.key];
+      if (entry) out += "←" + circledNumber(entry.num);
+      pos = match.end;
+    });
+    return out + str.slice(pos);
+  }
+  function autoQrPct(count){
+    if (count <= 1) return 36;
+    if (count === 2) return 40;
+    if (count === 3) return 30;
+    if (count <= 8) return 21;   // 4 per row
+    return 16;                   // 5 per row
+  }
+  // The derived end-of-document block (never saved, never edited directly).
+  function autoQrBlock(){
+    return {
+      id:"__auto_qr__", type:"qr", align:"center",
+      qrPct:autoQrPct(autoQrEntries.length),
+      items:autoQrEntries.map(function(entry){
+        return { label:circledNumber(entry.num) + "のQR", url:entry.url };
+      })
+    };
+  }
+  function openAutoQrInfo(){
+    refreshAutoQrs();
+    var list = autoQrEntries.map(function(entry){
+      return "<li><b>" + circledNumber(entry.num) + "のQR</b>：" + esc(entry.url) + "</li>";
+    }).join("");
+    showModal(
+      "<h2>リンクのQRコード（自動生成）</h2>" +
+      "<p>文章の中に書かれたURLを見つけて、文書の最後にQRコードを自動で並べています。" +
+      "URLの直後の<b>←①</b>のような番号が、ここの<b>①のQR</b>と対応します。" +
+      "番号は自動表示で、入力した文章には含まれていません。</p>" +
+      "<ul>" + list + "</ul>" +
+      "<p>URLを文章から消すと、そのQRコードも消えます。同じURLが複数回出てきてもQRコードは1つです。" +
+      "「＋QRコード」で手で貼ったQRコードのURLは、重複しないよう自動生成の対象から外しています。</p>" +
+      '<div class="modal-btns"><button type="button" id="mCloseAuto" class="primary">閉じる</button></div>'
+    );
+    document.getElementById("mCloseAuto").addEventListener("click", hideModal);
   }
 
   /* QR-ENCODER-START: byte mode, error-correction level M, versions 1-10
@@ -1171,23 +1681,37 @@
   /* QR-ENCODER-END */
 
   /* ---------------- persistence ---------------- */
-  var saveTimer = null, saveWarned = false;
-  function save(){
-    clearTimeout(saveTimer);
-    saveTimer = setTimeout(function(){
-      try{
-        localStorage.setItem(STORE_KEY, JSON.stringify(state));
-        document.getElementById("saveInfo").textContent = "この端末に自動保存済み";
-        saveWarned = false;
-      }catch(e){
-        document.getElementById("saveInfo").textContent = "保存できませんでした（容量不足）";
-        if (!saveWarned){
-          saveWarned = true;
-          toast("端末内の保存容量が足りません。画像を減らすか小さくしてください");
-        }
+  var saveTimer = null, saveWarned = false, savePending = false;
+  function saveNow(){
+    savePending = false;
+    try{
+      localStorage.setItem(STORE_KEY, JSON.stringify(state));
+      document.getElementById("saveInfo").textContent = "この端末に自動保存済み";
+      saveWarned = false;
+    }catch(e){
+      document.getElementById("saveInfo").textContent = "保存できませんでした（容量不足）";
+      if (!saveWarned){
+        saveWarned = true;
+        toast("端末内の保存容量が足りません。画像を減らすか小さくしてください");
       }
-    }, 250);
+    }
   }
+  function save(){
+    savePending = true;
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(saveNow, 250);
+  }
+  // A debounced save must not be lost when the tab/app is closed right
+  // after an edit.
+  function flushSave(){
+    if (!savePending) return;
+    clearTimeout(saveTimer);
+    saveNow();
+  }
+  window.addEventListener("pagehide", flushSave);
+  document.addEventListener("visibilitychange", function(){
+    if (document.visibilityState === "hidden") flushSave();
+  });
   function load(){
     try{
       var raw = localStorage.getItem(STORE_KEY);
@@ -1195,15 +1719,75 @@
       var data = JSON.parse(raw);
       if (data && Array.isArray(data.blocks)){
         state.title = typeof data.title === "string" ? data.title : "";
+        state.orientation = data.orientation === "landscape" ? "landscape" : "portrait";
+        // Normalize whatever was stored (older versions, partial writes)
+        // into shapes the rest of the app can rely on, instead of
+        // crashing on a ragged table or a missing field.
+        var knownTypes = { heading:1, text:1, list:1, table:1, image:1, qr:1 };
+        var seenIds = {};
         state.blocks = data.blocks.filter(function(b){
-          if (!b || !b.type) return false;
+          if (!b || !knownTypes[b.type]) return false;
           if (b.type === "image")
-            return typeof b.src === "string" && b.src.indexOf("data:image/") === 0;
+            return typeof b.src === "string" &&
+              /^data:image\/(png|jpeg|gif|webp);base64,[A-Za-z0-9+/=]+$/.test(b.src);
           return true;
         });
         state.blocks.forEach(function(b){
-          if (b.type === "table") migrateCalcs(b);
-          if (b.type === "qr"){
+          if (typeof b.id !== "string" || !b.id || seenIds[b.id]) b.id = uid();
+          seenIds[b.id] = true;
+          if (["left","center","right","justify"].indexOf(b.align) < 0) delete b.align;
+          if (b.type === "heading"){
+            b.level = b.level === 2 ? 2 : 1;
+            b.text = typeof b.text === "string" ? b.text : "";
+          } else if (b.type === "text" || b.type === "list"){
+            b.text = typeof b.text === "string" ? b.text : "";
+            delete b.level;
+          } else if (b.type === "image"){
+            if (!(b.w > 0) || !isFinite(b.w)) b.w = 4;
+            if (!(b.h > 0) || !isFinite(b.h)) b.h = 3;
+            if (typeof b.widthPct !== "number" || !isFinite(b.widthPct)) delete b.widthPct;
+          } else if (b.type === "table"){
+            var rows = Array.isArray(b.rows) ? b.rows : [];
+            rows = rows.map(function(row){
+              var cells = Array.isArray(row) ? row : [row];
+              return cells.map(function(cell){
+                return typeof cell === "string" ? cell
+                  : cell == null ? "" : String(cell);
+              });
+            });
+            if (!rows.length) rows = [[""]];
+            var maxCols = 1;
+            rows.forEach(function(row){ maxCols = Math.max(maxCols, row.length); });
+            rows.forEach(function(row){
+              while (row.length < maxCols) row.push("");
+            });
+            b.rows = rows;
+            b.header = !!b.header;
+            b.width = b.width === "half" ? "half" : "full";
+            // Drop calculations that point outside the table or are malformed.
+            var calcs = (b.calcs && typeof b.calcs === "object") ? b.calcs : {};
+            var cleanCalcs = {};
+            Object.keys(calcs).forEach(function(key){
+              var calc = calcs[key];
+              var parts = key.split(",");
+              var tr = +parts[0], tc = +parts[1];
+              if (!calc || !Array.isArray(calc.cells)) return;
+              if (["sum","add","sub","mul","div","avg","max","min","count"]
+                    .indexOf(calc.type) < 0) return;
+              if (!(tr >= 0 && tr < rows.length && tc >= 0 && tc < maxCols)) return;
+              if (tr % 1 !== 0 || tc % 1 !== 0) return;
+              var cells = calc.cells.filter(function(cell){
+                return Array.isArray(cell) &&
+                  cell[0] >= 0 && cell[0] < rows.length &&
+                  cell[1] >= 0 && cell[1] < maxCols &&
+                  !(cell[0] === tr && cell[1] === tc);
+              }).map(function(cell){ return [cell[0] | 0, cell[1] | 0]; });
+              if (isBinaryCalc(calc.type) ? cells.length !== 2 : !cells.length) return;
+              cleanCalcs[tr + "," + tc] = { type:calc.type, cells:cells };
+            });
+            b.calcs = cleanCalcs;
+            migrateCalcs(b);
+          } else if (b.type === "qr"){
             var items = Array.isArray(b.items) ? b.items : [];
             b.items = items.filter(function(it){ return it && typeof it === "object"; })
               .map(function(it){
@@ -1211,6 +1795,9 @@
                          url:typeof it.url === "string" ? it.url : "" };
               });
             if (!b.items.length) b.items = [{label:"", url:""}];
+            if (typeof b.qrPct !== "number" || !isFinite(b.qrPct)) delete b.qrPct;
+            b.qrStacked = !!b.qrStacked;
+            if (!b.qrStacked) delete b.qrStacked;
           }
         });
         // Documents made by pressing "+QRコード" again hold each code in
@@ -1272,13 +1859,20 @@
   }
   function parsePlainNumber(s){
     if (typeof s !== "string") return null;
-    var t = s.trim().replace(/,/g,"").replace(/^¥/,"").replace(/円$/,"");
+    // Accept full-width digits/punctuation typed with a Japanese IME.
+    var t = s.trim()
+      .replace(/[０-９]/g, function(ch){ return String.fromCharCode(ch.charCodeAt(0) - 0xFEE0); })
+      .replace(/．/g,".").replace(/，/g,",").replace(/－/g,"-")
+      .replace(/％/g,"%").replace(/￥/g,"¥")
+      .replace(/,/g,"").replace(/^¥/,"").replace(/円$/,"");
     if (/^-?\d+(\.\d+)?$/.test(t)) return parseFloat(t);
     if (/^-?\d+(\.\d+)?%$/.test(t)) return parseFloat(t)/100;
     return null;
   }
   function fmtNum(n){
     if (!isFinite(n)) return "#エラー";
+    // A tiny non-zero result must not display as a misleading "0".
+    if (n !== 0 && Math.abs(n) < 0.00005) return n.toPrecision(2);
     var rounded = Math.round(n * 10000) / 10000;
     var parts = String(rounded).split(".");
     parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ",");
@@ -1408,6 +2002,24 @@
       next[target[0]+","+target[1]] = {type:calc.type, cells:cells};
     });
     block.calcs = next;
+  }
+
+  // Legacy typed formulas (=A2+B2) must follow the same row/column
+  // moves as stored calculations, or they silently point at wrong cells.
+  function remapLegacyFormulas(block, mapCell){
+    (block.rows || []).forEach(function(row, r){
+      row.forEach(function(raw, c){
+        if (getCalc(block, r, c)) return;
+        var t = String(raw == null ? "" : raw);
+        if (t.trim().charAt(0) !== "=") return;
+        row[c] = t.replace(/([A-Za-z]+)(\d+)/g, function(whole, letters, digits, offset, str){
+          if (str.charAt(offset + whole.length) === "(") return whole; // function name
+          var mapped = mapCell(parseInt(digits, 10) - 1, colIndex(letters.toUpperCase()));
+          if (!mapped) return "#REF!";
+          return colName(mapped[1]) + (mapped[0] + 1);
+        });
+      });
+    });
   }
 
   // Evaluate a table's cells. Returns 2D array of {kind:'empty'|'text'|'num'|'calc'|'err', display, value, desc}
@@ -1625,14 +2237,15 @@
       var perRow = qrPerRow(block);
       for (var qi=0; qi<items.length; qi+=perRow){
         frags.push({block:block, kind:"qrrow", items:items.slice(qi, qi+perRow),
-                    first:qi===0});
+                    first:qi===0, qrCont:qi>0});
       }
       return frags;
     }
     if (block.type === "table"){
       var evaluated = evalTable(block);
       for (var r=0;r<block.rows.length;r++){
-        frags.push({block:block, kind:"tablerow", row:r, evaluated:evaluated, first:r===0});
+        frags.push({block:block, kind:"tablerow", row:r, evaluated:evaluated, first:r===0,
+                    keepWithNext:!!(block.header && r===0 && block.rows.length>1)});
       }
       if (!block.rows.length) frags.push({block:block, kind:"tablerow", row:-1, evaluated:evaluated, first:true});
       return frags;
@@ -1646,9 +2259,12 @@
       });
       return frags;
     }
-    // heading / text: one fragment per paragraph line
+    // heading / text: one fragment per paragraph line.
+    // A heading's last line stays with whatever follows it, so a heading
+    // is never left alone at the bottom of a page.
     lines.forEach(function(line, i){
-      frags.push({block:block, kind:"para", text:line, first:i===0});
+      frags.push({block:block, kind:"para", text:line, first:i===0,
+                  keepWithNext:block.type==="heading" && i===lines.length-1});
     });
     return frags;
   }
@@ -1657,7 +2273,7 @@
     var pct = imagePct(b);
     return '<div class="img-box" style="width:' + pct + "%;aspect-ratio:" +
       (b.w > 0 ? b.w : 4) + "/" + (b.h > 0 ? b.h : 3) + '">' +
-      '<img src="' + b.src + '" alt="貼り付けた画像">' +
+      '<img src="' + esc(b.src) + '" alt="貼り付けた画像">' +
       '<div class="img-zoom">' +
         '<button type="button" data-zoom="-1" data-img-id="' + b.id + '" aria-label="画像を小さくする">−</button>' +
         '<span class="zoom-pct">' + pct + "%</span>" +
@@ -1666,6 +2282,9 @@
   }
   function fragHTML(f){
     var b = f.block;
+    if (f.kind === "autoqrhead"){
+      return '<div class="autoqr-head-wrap"><p class="blk-autoqr-head">リンクのQRコード</p></div>';
+    }
     if (f.kind === "image"){
       return '<div class="blk-image img-' + alignOf(b) + '">' + imgBoxHTML(b) + "</div>";
     }
@@ -1675,31 +2294,36 @@
     if (f.kind === "tablerow"){
       if (f.row < 0) return '<table class="blk-table"><tr><td class="empty-note">（空の表）</td></tr></table>';
       var isHead = b.header && f.row === 0;
-      var cells = f.evaluated[f.row].map(function(cell){
+      var cells = f.evaluated[f.row].map(function(cell, ci){
         var cls = "";
         if (cell.kind === "num") cls = "num";
         else if (cell.kind === "calc") cls = "num calc";
         else if (cell.kind === "err") cls = cell.desc ? "err calc" : "err";
         var tag = isHead ? "th" : "td";
         var title = cell.desc ? ' title="計算：'+esc(cell.desc)+'"' : "";
-        return "<"+tag+(cls?' class="'+cls+'"':"")+title+">"+esc(cell.display)+"</"+tag+">";
+        var shown = f.cellTexts ? f.cellTexts[ci] : cell.display;
+        var inner = cell.kind === "text" ? annotateUrlHTML(shown) : esc(shown);
+        return "<"+tag+(cls?' class="'+cls+'"':"")+title+">"+inner+"</"+tag+">";
       }).join("");
       return '<table class="blk-table'+(b.width==="half"?" half":"")+'"><tr>'+cells+"</tr></table>";
     }
     if (f.kind === "listitem"){
       var emptyL = f.text.trim() === "";
       return '<p class="blk-list-item align-' + alignOf(b) + (f.cont?" cont":"")+'">'+
-        (emptyL ? '<span class="empty-note">（空の項目）</span>' : esc(f.text))+"</p>";
+        (emptyL ? '<span class="empty-note">（空の項目）</span>' : annotateUrlHTML(f.text))+"</p>";
     }
     // para
     var cls = b.type === "heading" ? (b.level === 2 ? "blk-heading2" : "blk-heading1") : "blk-text";
     var empty = f.text.trim() === "";
     var placeholder = b.type === "heading" ? "（空の見出し）" : "（空の本文）";
-    return '<p class="'+cls+" align-"+alignOf(b)+'">'+(empty ? '<span class="empty-note">'+placeholder+"</span>" : esc(f.text))+"</p>";
+    return '<p class="'+cls+" align-"+alignOf(b)+'">'+(empty ? '<span class="empty-note">'+placeholder+"</span>" : annotateUrlHTML(f.text))+"</p>";
   }
 
   function pageWidthPx(){
-    return Math.min(window.innerWidth * 0.94, 600);
+    // Must match the .page width in CSS, or measuring and drawing disagree.
+    return isLandscape()
+      ? Math.min(window.innerWidth * 0.96, 900)
+      : Math.min(window.innerWidth * 0.94, 600);
   }
 
   // Split a too-tall text fragment into smaller pieces by characters.
@@ -1714,16 +2338,125 @@
       if (measureOne(trial) <= availH){ best = mid; lo = mid+1; } else hi = mid-1;
     }
     if (best >= text.length) return [f];
+    // Do not cut inside a URL: the halves would lose their ←① number.
+    var spans = findUrlMatches(text);
+    for (var si=0; si<spans.length; si++){
+      if (best > spans[si].start && best < spans[si].end){
+        if (spans[si].start > 0) best = spans[si].start;
+        else if (measureOne({block:f.block, kind:f.kind,
+                             text:text.slice(0, spans[si].end),
+                             first:f.first, cont:f.cont}) <= availH)
+          best = spans[si].end;
+        break;
+      }
+    }
+    // Do not cut between the halves of a surrogate pair (emoji etc.).
+    if (best > 0 && best < text.length){
+      var prevCode = text.charCodeAt(best - 1), nextCode = text.charCodeAt(best);
+      if (prevCode >= 0xd800 && prevCode <= 0xdbff &&
+          nextCode >= 0xdc00 && nextCode <= 0xdfff)
+        best = best > 1 ? best - 1 : best + 1;
+    }
+    if (best >= text.length) return [f];
     var head = {block:f.block, kind:f.kind, text:text.slice(0,best), first:f.first, cont:f.cont};
-    var rest = {block:f.block, kind:f.kind, text:text.slice(best), first:false, cont:true};
+    var rest = {block:f.block, kind:f.kind, text:text.slice(best), first:false, cont:true,
+                keepWithNext:!!f.keepWithNext};
     return [head].concat(splitFragment(rest, availH, measureOne));
   }
 
+  // A table row taller than one page (a cell with a very long text) used
+  // to be clipped by the page edge. Split its cell texts into chunks
+  // that each fit, as continuation rows.
+  function tableRowChunkTexts(f, offset, chunk){
+    return f.evaluated[f.row].map(function(cell){
+      if (cell.kind === "num" || cell.kind === "calc" || cell.kind === "err")
+        return offset === 0 ? cell.display : "";
+      return cell.display.slice(offset, offset + chunk);
+    });
+  }
+  function splitTableRow(f, availH, measureOne){
+    var maxLen = 0;
+    f.evaluated[f.row].forEach(function(cell){
+      if (cell.kind === "text" || cell.kind === "empty")
+        maxLen = Math.max(maxLen, cell.display.length);
+    });
+    if (maxLen < 2) return [f];
+    var out = [], offset = 0;
+    while (offset < maxLen){
+      var remaining = maxLen - offset;
+      var lo = 1, hi = remaining, best = 0;
+      while (lo <= hi){
+        var mid = Math.floor((lo + hi) / 2);
+        var trial = Object.assign({}, f, {
+          cellTexts:tableRowChunkTexts(f, offset, mid),
+          first:offset === 0 ? f.first : false, keepWithNext:false });
+        if (measureOne(trial) <= availH){ best = mid; lo = mid + 1; }
+        else hi = mid - 1;
+      }
+      if (best === 0) best = remaining; // cannot shrink further; emit as-is
+      if (best < remaining){
+        var adjusted = best;
+        f.evaluated[f.row].forEach(function(cell){
+          if (cell.kind !== "text") return;
+          findUrlMatches(cell.display).forEach(function(span){
+            var cut = offset + best;
+            if (cut > span.start && cut < span.end && span.start > offset)
+              adjusted = Math.min(adjusted, span.start - offset);
+          });
+        });
+        if (adjusted > 0) best = adjusted;
+      }
+      out.push(Object.assign({}, f, {
+        cellTexts:tableRowChunkTexts(f, offset, best),
+        first:offset === 0 ? f.first : false, keepWithNext:false }));
+      offset += best;
+    }
+    if (out.length) out[out.length - 1].keepWithNext = !!f.keepWithNext;
+    return out.length ? out : [f];
+  }
+  // A QR row taller than one page (long URLs under big codes) splits
+  // into one code per row instead of being clipped.
+  function splitQrRow(f, availH, measureOne){
+    if (!f.items || f.items.length <= 1) return [f];
+    return f.items.map(function(item, idx){
+      return { block:f.block, kind:"qrrow", items:[item],
+               first:idx === 0 ? f.first : false,
+               qrCont:idx === 0 ? !!f.qrCont : true, auto:!!f.auto };
+    });
+  }
+
+  // Measuring every fragment on every keystroke is the hot path; cache
+  // heights by everything that can change them.
+  var measureCache = {}, measureCacheSig = "";
+  function fragMeasureKey(f){
+    var b = f.block;
+    if (f.kind === "autoqrhead") return "autohead";
+    if (f.kind === "image")
+      return "img|" + b.id + "|" + imagePct(b) + "|" + alignOf(b) + "|" + imageRatio(b);
+    if (f.kind === "qrrow")
+      return "qr|" + alignOf(b) + "|" + qrPerRow(b) + "|" + qrEffectivePct(b) + "|" +
+        f.items.map(function(it){ return it.label + "\u0002" + it.url; }).join("\u0001");
+    if (f.kind === "tablerow"){
+      if (f.row < 0) return "tbl-empty";
+      return "tbl|" + (b.header && f.row === 0 ? "h" : "") + "|" + (b.width || "") + "|" +
+        f.evaluated[f.row].map(function(cell, ci){
+          return cell.kind + ":" + (f.cellTexts ? f.cellTexts[ci] : cell.display);
+        }).join("\u0001");
+    }
+    if (f.kind === "listitem")
+      return "li|" + alignOf(b) + "|" + (f.cont ? "c" : "") + "|" + f.text;
+    return "p|" + b.type + "|" + (b.level || "") + "|" + alignOf(b) + "|" + f.text;
+  }
+
   function paginate(){
+    refreshAutoQrs();
     var pw = pageWidthPx();
-    var pad = pw * 0.065;
-    var availH = pw * (297/210) - pad - pw * 0.08; // top pad + bottom pad (page number area)
-    var gapPx = pw * 0.036;
+    var paper = paperGeom();
+    // cqw metrics are defined against the 210mm side; in landscape they
+    // are scaled by 210/297 (see the CSS), so margins/gaps shrink with it.
+    var scale = 210 / paper.w;
+    var availH = pw * (paper.h / paper.w - 0.145 * scale); // minus top+bottom padding
+    var gapPx = pw * 0.036 * scale;
 
     measureEl.style.width = pw + "px";
     var inner = document.createElement("div");
@@ -1732,31 +2465,71 @@
     measureEl.innerHTML = "";
     measureEl.appendChild(inner);
 
+    // Height cache: invalidated when the page width, orientation, or the
+    // auto-QR numbering (which changes annotation widths) changes.
+    var cacheSig = pw + "|" + state.orientation + "|" +
+      autoQrEntries.map(function(e){ return e.url; }).join("\n");
+    if (cacheSig !== measureCacheSig){ measureCache = {}; measureCacheSig = cacheSig; }
     function measureOne(f){
+      var key = fragMeasureKey(f);
+      if (key in measureCache) return measureCache[key];
       inner.innerHTML = '<div class="frag">'+fragHTML(f)+"</div>";
-      return inner.firstChild.offsetHeight;
+      var h = inner.firstChild.offsetHeight;
+      if (Object.keys(measureCache).length > 3000) measureCache = {};
+      measureCache[key] = h;
+      return h;
     }
 
     var allFrags = [];
     state.blocks.forEach(function(b){
       makeFragments(b).forEach(function(f){ allFrags.push(f); });
     });
+    // Auto QR codes, gathered at the very end of the document.
+    if (autoQrEntries.length){
+      var autoBlock = autoQrBlock();
+      allFrags.push({ block:autoBlock, kind:"autoqrhead", first:true,
+                      auto:true, keepWithNext:true });
+      makeFragments(autoBlock).forEach(function(f, idx){
+        f.auto = true;
+        f.first = false;
+        f.qrCont = idx > 0;
+        allFrags.push(f);
+      });
+    }
 
     // expand fragments taller than one page
     var expanded = [];
     allFrags.forEach(function(f){
       var h = measureOne(f);
-      if (h > availH && f.kind !== "tablerow"){
-        splitFragment(f, availH, measureOne).forEach(function(x){ expanded.push(x); });
-      } else expanded.push(f);
+      if (h <= availH){ expanded.push(f); return; }
+      var parts;
+      if (f.kind === "tablerow") parts = splitTableRow(f, availH, measureOne);
+      else if (f.kind === "qrrow") parts = splitQrRow(f, availH, measureOne);
+      else parts = splitFragment(f, availH, measureOne);
+      parts.forEach(function(x){ expanded.push(x); });
     });
 
+    var heights = expanded.map(measureOne);
+    function wantsGap(f){ return !!(f.first || f.qrCont); }
     var pages = [[]];
     var used = 0;
-    expanded.forEach(function(f){
-      var h = measureOne(f);
-      var gap = (f.first && pages[pages.length-1].length) ? gapPx : 0;
-      if (pages[pages.length-1].length && used + gap + h > availH){
+    expanded.forEach(function(f, idx){
+      var h = heights[idx];
+      var pageHasContent = pages[pages.length-1].length > 0;
+      var gap = (wantsGap(f) && pageHasContent) ? gapPx : 0;
+      var breakBefore = pageHasContent && used + gap + h > availH;
+      if (!breakBefore && pageHasContent && f.keepWithNext){
+        // Keep a heading (or the auto-QR heading / a table header row)
+        // with what follows instead of stranding it at a page bottom.
+        var required = h, j = idx;
+        while (expanded[j].keepWithNext && j + 1 < expanded.length){
+          required += (wantsGap(expanded[j+1]) ? gapPx : 0) + heights[j+1];
+          j++;
+          if (!expanded[j].keepWithNext) break;
+        }
+        if (required <= availH && used + gap + required > availH) breakBefore = true;
+      }
+      if (breakBefore){
         pages.push([]);
         used = 0;
         gap = 0;
@@ -1771,16 +2544,21 @@
   }
 
   function render(){
-    titleInput.value = state.title || "";
+    applyOrientationUI();
+    // Do not clobber the title field (and its cursor) while it is focused.
+    if (document.activeElement !== titleInput)
+      titleInput.value = state.title || "";
     var pages = paginate();
     var total = pages.length;
-    document.getElementById("pageInfo").textContent = "A4・" + total + "ページ";
+    document.getElementById("pageInfo").textContent =
+      (isLandscape() ? "A4横・" : "A4縦・") + total + "ページ";
 
     if (!state.blocks.length){
       pagesEl.innerHTML =
         '<div class="page"><div class="page-inner">' +
         '<div class="guide"><b>まだ何も書かれていません</b><br>' +
         '下のボタンから、見出し・本文・箇条書き・画像・QRコード・表を<br>上から順に積んでいきます。<br>' +
+        '文章の中にURLを書くと、文書の最後にQRコードが自動で並びます。<br>' +
         '書いたブロックはタップすると大きく編集できます。</div>' +
         '</div><div class="page-num">1 / 1</div></div>';
       return;
@@ -1790,10 +2568,12 @@
     pages.forEach(function(frags, pi){
       html += '<div class="page"><div class="page-inner">';
       frags.forEach(function(f){
-        var handle = f.first
+        var handle = (f.first && !f.auto)
           ? '<button type="button" class="drag-handle" data-drag-id="'+f.block.id+'" aria-label="ドラッグして順番を変える" title="ドラッグして順番を変える">⠿</button>'
           : "";
-        html += '<div class="frag'+(f._gap?" gap":"")+'" role="button" tabindex="0" data-block="'+f.block.id+'" aria-label="ブロックを編集">'+fragHTML(f)+handle+"</div>";
+        html += '<div class="frag'+(f._gap?" gap":"")+'" role="button" tabindex="0" data-block="'+f.block.id+'"'+
+          (f.auto ? ' data-auto="1" aria-label="リンクのQRコード（自動生成）の説明"' : ' aria-label="ブロックを編集"')+
+          ">"+fragHTML(f)+handle+"</div>";
       });
       html += '</div><div class="page-num">'+(pi+1)+" / "+total+"</div></div>";
     });
@@ -1801,15 +2581,20 @@
 
     var nodes = pagesEl.querySelectorAll(".frag[data-block]");
     Array.prototype.forEach.call(nodes, function(node){
+      function activate(){
+        if (node.getAttribute("data-auto")){ openAutoQrInfo(); return; }
+        openEditor(node.getAttribute("data-block"));
+      }
       node.addEventListener("click", function(){
         if (document.body.classList.contains("print-preview")) return;
         if (Date.now() < suppressClickUntil) return;
-        openEditor(node.getAttribute("data-block"));
+        activate();
       });
       node.addEventListener("keydown", function(e){
         if (e.key === "Enter" || e.key === " "){
           e.preventDefault();
-          openEditor(node.getAttribute("data-block"));
+          if (document.body.classList.contains("print-preview")) return;
+          activate();
         }
       });
     });
@@ -1823,7 +2608,11 @@
         e.stopPropagation();
         var b = blockById(btn.getAttribute("data-img-id"));
         if (!b) return;
-        if (adjustImageSize(b, parseInt(btn.getAttribute("data-zoom"),10))){
+        var dir = parseInt(btn.getAttribute("data-zoom"),10);
+        var cur = imagePct(b);
+        if ((dir > 0 && cur < maxImagePct(b)) || (dir < 0 && cur > 15))
+          pushHistory();
+        if (adjustImageSize(b, dir)){
           render(); save();
         }
       });
@@ -2731,6 +3520,7 @@
     pushHistory();
   }
   function closeSheet(){
+    if (sheetEl.contains(document.activeElement)) document.activeElement.blur();
     editingId = null;
     calcPick = null;
     tableFlow = null;
@@ -2747,7 +3537,7 @@
     else if (tableFlow) cancelTableFlowStep();
     else closeSheet();
   });
-  backdrop.addEventListener("click", closeSheet);
+  backdrop.addEventListener("click", function(){ doneBtn.click(); });
 
   function commonToolsHTML(b){
     var i = blockIndex(b.id);
@@ -2846,7 +3636,8 @@
         (curAlign==="justify"?"justify":curAlign)+'">'+esc(b.text)+"</textarea>" +
       '<div class="tool-label">文字の配置</div>' +
       '<div class="align-seg" role="group" aria-label="文字の配置">'+alignSeg+"</div>" +
-      '<p class="field-note">'+note+"</p>" +
+      '<p class="field-note">'+note+
+      "URLを書くと、文書の最後に「①のQR」のような注釈付きでQRコードが自動で並び、URLの直後に←①のような番号が表示されます（番号は入力した文字ではありません）。</p>" +
       commonToolsHTML(b);
 
     var ta = document.getElementById("editText");
@@ -2897,7 +3688,7 @@
         '<button type="button" data-size-step="1">＋ 大きく</button>' +
       "</div>" +
       '<p class="field-note">100%が用紙幅いっぱいです。ページ上の画像に重なっている<b>＋−ボタン</b>でも同じ調整ができます。' +
-      (maxImagePct(b) < 100 ? "この画像は縦に長いため、1ページに収まる" + maxImagePct(b) + "%が最大です。" : "") + "</p>" +
+      (maxImagePct(b) < 100 ? "1ページに収まる" + maxImagePct(b) + "%が最大です（用紙の向きで変わります）。" : "") + "</p>" +
       '<div class="tool-label">横の位置</div>' +
       '<div class="align-seg three" role="group" aria-label="画像の横の位置">' + alignSeg + "</div>" +
       '<div class="tool-label">画像を入れ替える</div>' +
@@ -2957,9 +3748,10 @@
     var scroll = sheetBody.scrollTop;
     if (!b.items || !b.items.length) b.items = [{label:"", url:""}];
     var pct = qrEffectivePct(b);
-    var qrN = b.items.length, qrRow = qrPerRow(b), qrCap = qrRowCap(qrRow);
+    var qrN = b.items.length, qrRow = qrPerRow(b), qrCap = qrMaxPct(b);
     var sizeNote = qrN === 1
-      ? "下の「＋ URLを追加して横に並べる」や、画面下の「＋QRコード」をもう一度押すと、2個目が横に並びます。個数が増えると、横並びに収まる大きさへ自動で縮小します。"
+      ? "下の「＋ URLを追加して横に並べる」や、画面下の「＋QRコード」をもう一度押すと、2個目が横に並びます。個数が増えると、横並びに収まる大きさへ自動で縮小します。" +
+        (qrCap < qrRowCap(qrRow) ? "A4横では、1ページに収まる最大" + qrCap + "%までに自動で抑えます。" : "")
       : (qrRow >= qrN
           ? qrN + "個が横1列に並んでいます。横並びが崩れないよう、1つあたり最大" + qrCap + "%までに自動で抑えます。"
           : qrN + "個を1行に" + qrRow + "個ずつ並べ、あふれた分は次の行へ折り返します。横並びが崩れないよう、1つあたり最大" + qrCap + "%までに自動で抑えます。");
@@ -3016,7 +3808,8 @@
         "</div></div>" +
       '<p class="field-note">URLを入力するとQRコードが自動で作られ、各QRの下に<b>名前とURL</b>が表示されます。' +
       "「example.com」のように https:// を付けなくても自動で補います。" +
-      "QRコードはアプリの中で作るので、ネットにつながっていなくても大丈夫です。印刷・PDFにも入ります。</p>" +
+      "QRコードはアプリの中で作るので、ネットにつながっていなくても大丈夫です。印刷・PDFにも入ります。" +
+      "ここに貼ったURLは、文章中のURLから自動生成される末尾のQRコードと重複しません。</p>" +
       '<div class="tool-label">大きさ（QRコード1つあたりの幅）</div>' +
       '<div class="size-row">' +
         '<button type="button" data-qr-size-step="-1">− 小さく</button>' +
@@ -3248,6 +4041,7 @@
         cellInfoHTML(b, evaluated) + "</span></div>" +
       gridHTML(b, evaluated, false) +
       '<div class="calc-actions" id="calcActions"></div>' +
+      '<p class="field-note">セルにURLを書くと、文書の最後に「①のQR」のような注釈付きでQRコードが自動で並び、URLの直後に←①のような番号が表示されます。</p>' +
       '<p class="field-note">計算は式を書かずに作れます。結果を入れたいセルをタップして選び、上のボタンから関数（合計／＋／－／×／÷）と対象セルをタップで選んでください。元のセルの数字が変われば結果も自動で計算し直します。計算が入ったセルは色付きで、タップすると内容の確認・変更・解除ができます。</p>' +
       '<div class="tool-label">リストから入れる</div>' +
       '<button type="button" class="import-open-btn" id="importOpenBtn">' +
@@ -3304,6 +4098,7 @@
         var rows = b.rows, cols = rows[0].length;
         if (act === "addrow"){
           var idx = selCell.r + 1;
+          remapLegacyFormulas(b, function(r,c){ return [r >= idx ? r+1 : r, c]; });
           remapCalcs(b, function(r,c){ return [r >= idx ? r+1 : r, c]; }, function(calc){
             var cells = calc.cells;
             if (!cells.every(function(p){ return p[1] === cells[0][1]; })) return null;
@@ -3316,6 +4111,7 @@
         } else if (act === "addcol"){
           if (cols >= 8){ toast("列は8列までです（スマホで見やすくするため）"); return; }
           var cidx = selCell.c + 1;
+          remapLegacyFormulas(b, function(r,c){ return [r, c >= cidx ? c+1 : c]; });
           remapCalcs(b, function(r,c){ return [r, c >= cidx ? c+1 : c]; }, function(calc){
             var cells = calc.cells;
             if (!cells.every(function(p){ return p[0] === cells[0][0]; })) return null;
@@ -3327,11 +4123,13 @@
         } else if (act === "delrow"){
           if (rows.length <= 1){ toast("最後の1行は削除できません"); return; }
           var didx = selCell.r;
+          remapLegacyFormulas(b, function(r,c){ return r === didx ? null : [r > didx ? r-1 : r, c]; });
           remapCalcs(b, function(r,c){ return r === didx ? null : [r > didx ? r-1 : r, c]; });
           rows.splice(didx, 1);
         } else if (act === "delcol"){
           if (cols <= 1){ toast("最後の1列は削除できません"); return; }
           var dcidx = selCell.c;
+          remapLegacyFormulas(b, function(r,c){ return c === dcidx ? null : [r, c > dcidx ? c-1 : c]; });
           remapCalcs(b, function(r,c){ return c === dcidx ? null : [r, c > dcidx ? c-1 : c]; });
           rows.forEach(function(row){ row.splice(dcidx, 1); });
         }
@@ -3589,6 +4387,11 @@
   }
   function hideModal(){ modalWrap.classList.remove("on"); modalBox.innerHTML = ""; }
   modalWrap.addEventListener("click", function(e){ if (e.target === modalWrap) hideModal(); });
+  document.addEventListener("keydown", function(e){
+    if (e.key !== "Escape") return;
+    if (modalWrap.classList.contains("on")){ hideModal(); return; }
+    if (sheetEl.classList.contains("on")) doneBtn.click();
+  });
 
   function confirmModal(title, body, okLabel, danger, onOk){
     showModal("<h2>"+esc(title)+"</h2><p>"+esc(body)+"</p>" +
@@ -3603,18 +4406,21 @@
     showModal(
       "<h2>使い方</h2>" +
       "<ul>" +
-      "<li><b>全体表示</b>はA4縦1ページがそのまま見える縮尺です。ページに収まらなくなると自動で次のページへ送られます。</li>" +
+      "<li><b>全体表示</b>はA4の1ページがそのまま見える縮尺です。ページに収まらなくなると自動で次のページへ送られます。</li>" +
+      "<li>用紙の向きは上部の<b>「A4縦／A4横」ボタン</b>で切り替えられます。向きは文書と一緒に保存され、次に開いた時もその向きです。切り替えると文章・表・画像・QRコードは新しい用紙幅に合わせて流し込まれ、改ページも計算し直します。文字の大きさは縦でも横でも同じで、横は1行が長くなります（列の多い表や横長の写真に向いています）。</li>" +
+      "<li>スマホの持ち方は、<b>縦の文書は縦向き、横の文書は横向き</b>が基本です。合っていない時は画面上部に小さい案内が出ます（×で消せます）。無理に画面を回転させることはしません。</li>" +
       "<li>ブロックを<b>タップ</b>すると、下から大きく開いて編集できます。小さな場所をピンポイントで触る必要はありません。</li>" +
       "<li>文章・表・画像・QRコードのブロックは<b>上から順に積む</b>だけ。自由配置をしないので、重なったり崩れたりしません。順番はブロック右上の<b>ドラッグ用ボタンを引っ張る</b>か、編集画面の「上へ／下へ」で入れ替えます。</li>" +
       "<li>文字の配置は、見出し・本文・箇条書きごとに<b>左寄せ／中央／右寄せ／均等割付</b>をボタンで切り替えられます。印刷にもそのまま反映されます。</li>" +
       "<li>画像は「＋画像」から<b>ファイル選択</b>または<b>カメラ撮影</b>で貼れます。最初は用紙幅いっぱいで、画像の上の<b>＋−ボタン</b>で縦横比そのまま拡大・縮小、横の位置は左寄せ・中央・右寄せから選べます。大きな写真は保存容量のため自動で縮小・圧縮されます。</li>" +
-      "<li>URLは「＋QRコード」で<b>QRコード</b>にして貼れます。名前とURLを入力するとQRコードが自動で作られ、各QRの下に<b>名前とURL</b>が表示されるので、どのQRがどのURLか分かります。「＋ URLを追加して横に並べる」や、QRの直後でもう一度「＋QRコード」を押すと複数のQRが横に並び、個数に合わせて自動で縮小します（4個までは横1列、5個以上は次の行へ折り返し）。大きさは編集画面の<b>＋−</b>で、横並びが崩れる手前まで大きくでき、横の位置は左寄せ・中央・右寄せで調整できます。上下に分かれたQRは、編集画面の「隣のQRコードと横に並べる」でまとめ直せます。QRコードはアプリの中で作るのでオフラインでも作れて、印刷・PDFにも入ります。長すぎるURL（213バイト超）はQRコードにできないので、短縮URLを使ってください。</li>" +
+      "<li>文章の中に<b>URLを書くだけで、文書の最後にQRコードが自動で並びます</b>。見出し・本文・箇条書き・表のセルが対象で、各QRには<b>「①のQR」「②のQR」</b>と注釈が付き、文章側のURLの直後にも<b>←①</b>のような番号が表示されるので、どのQRがどのURLか分かります。番号は自動表示で、入力した文章には含まれません（編集画面では元の文章のままです）。同じURLが複数回出てきてもQRコードは1つで、URLを消すとQRコードも消えます。印刷・PDF・共有テキストにも反映されます。長すぎるURL（213バイト超）はQRコードにできないので、短縮URLを使ってください。</li>" +
+      "<li>名前付きのQRコードを好きな場所に貼りたい時は「＋QRコード」を使います。名前とURLを入力するとQRコードが自動で作られ、各QRの下に<b>名前とURL</b>が表示されるので、どのQRがどのURLか分かります。「＋ URLを追加して横に並べる」や、QRの直後でもう一度「＋QRコード」を押すと複数のQRが横に並び、個数に合わせて自動で縮小します（4個までは横1列、5個以上は次の行へ折り返し）。大きさは編集画面の<b>＋−</b>で、横並びが崩れる手前まで大きくでき、横の位置は左寄せ・中央・右寄せで調整できます。上下に分かれたQRは、編集画面の「隣のQRコードと横に並べる」でまとめ直せます。QRコードはアプリの中で作るのでオフラインでも作れて、印刷・PDFにも入ります。長すぎるURL（213バイト超）はQRコードにできないので、短縮URLを使ってください。</li>" +
       "<li>表の計算は<b>式を書きません</b>。結果を入れたいセルをタップして選び、「計算を入れる」から関数（<b>合計／＋／－／×／÷</b>）を選んで、対象セルをタップするだけです。合計は複数セル、＋－×÷はセルとセルの計算です。</li>" +
       "<li>計算が入ったセルは色付きで表示されます。タップすると内容（例：合計（A2〜A4））を確認でき、変更・解除もできます。元のセルの数字が変われば、結果も自動で計算し直します。</li>" +
       "<li>表は<b>リストから作る</b>こともできます。「＋表」から選んで、名前と値のリスト（例：りんご 120）を貼り付けると、1行が表の1行になります。区切りはスペース・カンマ・タブを自動判定し、Excelからコピーした表も貼れます。「KEN 2 人」「AOMI 1 人 ＋１人」のような人数リストは、名前・人数・備考に分けて人数だけを数字にします。プレビューで見出し行と合計行を選んでから確定できます。作った後の表も、編集画面の「リストを貼って作り直す」から入れ替えられます。</li>" +
       "<li>表の幅は「幅いっぱい／半分の幅」を選べます。文章は横に回り込まないので、レイアウトは崩れません。</li>" +
       "<li>文書は<b>この端末のブラウザ内</b>に自動保存されます。別の端末には引き継がれません。</li>" +
-      "<li><b>共有</b>は文章＋表（タブ区切り）のテキストを送ります。QRコードは名前とURLが入ります。画像は共有テキストに入りません（その旨の表示が入ります）。<b>印刷・PDF</b>は画像・QRコードも含めてA4で印刷／PDF保存できます。</li>" +
+      "<li><b>共有</b>は文章＋表（タブ区切り）のテキストを送ります。QRコードは名前とURLが入ります。画像は共有テキストに入りません（その旨の表示が入ります）。<b>印刷・PDF</b>は画像・QRコードも含めて、文書の向き（A4縦／A4横）のまま印刷／PDF保存できます。横の文書では、印刷画面で向きが「横」になっているか確認してください。</li>" +
       "</ul>" +
       '<div class="modal-btns"><button type="button" id="mClose" class="primary">閉じる</button>' +
       '<button type="button" id="mNew">新規文書にする</button></div>'
@@ -3625,7 +4431,8 @@
         "今の文書を消して、空白から始めます。元に戻すボタンでも戻せます。",
         "空白にする", true, function(){
           pushHistory();
-          state = { title:"", blocks:[] };
+          // Keep the current paper orientation for the new document.
+          state = { title:"", blocks:[], orientation:state.orientation };
           closeSheet(); render(); save();
           toast("空白の文書にしました");
         });
@@ -3633,6 +4440,7 @@
   });
 
   function shareText(){
+    refreshAutoQrs();
     var lines = [];
     if (state.title.trim()){ lines.push(state.title.trim()); lines.push(""); }
     state.blocks.forEach(function(b){
@@ -3654,18 +4462,27 @@
       } else if (b.type === "table"){
         var evaluated = evalTable(b);
         evaluated.forEach(function(row){
-          lines.push(row.map(function(cell){ return cell.display; }).join("\t"));
+          lines.push(row.map(function(cell){
+            return cell.kind === "text" ? annotateUrlPlain(cell.display) : cell.display;
+          }).join("\t"));
         });
         lines.push("");
       } else if (b.type === "list"){
         String(b.text||"").split("\n").forEach(function(item){
-          if (item.trim()) lines.push("・" + item);
+          if (item.trim()) lines.push("・" + annotateUrlPlain(item));
         });
         lines.push("");
       } else {
-        if (String(b.text||"").trim()){ lines.push(b.text); lines.push(""); }
+        if (String(b.text||"").trim()){ lines.push(annotateUrlPlain(b.text)); lines.push(""); }
       }
     });
+    if (autoQrEntries.length){
+      lines.push("リンクのQRコード");
+      autoQrEntries.forEach(function(entry){
+        lines.push(circledNumber(entry.num) + "のQR：" + entry.url);
+      });
+      lines.push("");
+    }
     return lines.join("\n").replace(/\n{3,}/g,"\n\n").trim();
   }
 
@@ -3674,7 +4491,9 @@
     if (!text){ toast("共有する内容がまだありません"); return; }
     var title = state.title.trim() || "無題の文書";
     if (navigator.share){
-      navigator.share({title:title, text:text}).catch(function(){ /* user cancelled */ });
+      navigator.share({title:title, text:text}).catch(function(e){
+        if (!e || e.name !== "AbortError") copyFallback(text);
+      });
       return;
     }
     copyFallback(text);
@@ -3712,6 +4531,57 @@
   document.getElementById("exitPrintBtn").addEventListener("click", function(){
     document.body.classList.remove("print-preview");
   });
+  /* ---------------- paper orientation (A4縦 / A4横) ---------------- */
+  function applyOrientationUI(){
+    var land = isLandscape();
+    document.body.classList.toggle("doc-landscape", land);
+    orientPortraitBtn.classList.toggle("on", !land);
+    orientLandscapeBtn.classList.toggle("on", land);
+    orientPortraitBtn.setAttribute("aria-pressed", String(!land));
+    orientLandscapeBtn.setAttribute("aria-pressed", String(land));
+    var styleEl = document.getElementById("pageOrientationStyle");
+    if (styleEl)
+      styleEl.textContent = "@page{size:A4 " + (land ? "landscape" : "portrait") + "; margin:0;}";
+    var bar = document.getElementById("printBarText");
+    if (bar)
+      bar.innerHTML = "<b>印刷プレビュー</b>　この画面のまま、ブラウザや端末のメニューから「印刷」を選び、送信先を「PDFに保存」にすると" +
+        (land ? "A4横" : "A4縦") + "のPDFになります。" +
+        (land ? "印刷画面で向きが「横」になっているか確認してください。" : "");
+    updateOrientHint();
+  }
+  function updateOrientHint(){
+    // Only nag on touch devices: a desktop window can just be resized.
+    var coarse = false;
+    try{ coarse = window.matchMedia("(pointer: coarse)").matches; }catch(e){}
+    var screenLandscape = window.innerWidth > window.innerHeight;
+    var mismatch = coarse && screenLandscape !== isLandscape();
+    var key = mismatch ? (isLandscape() ? "want-landscape" : "want-portrait") : "";
+    if (!mismatch || key === orientHintDismissedFor){
+      orientHintEl.hidden = true;
+      return;
+    }
+    orientHintText.textContent = isLandscape()
+      ? "A4横の文書です。スマホを横向きにすると見やすいよ"
+      : "A4縦の文書です。スマホを縦向きにすると見やすいよ";
+    orientHintEl.hidden = false;
+  }
+  document.getElementById("orientHintClose").addEventListener("click", function(){
+    orientHintDismissedFor = isLandscape() ? "want-landscape" : "want-portrait";
+    orientHintEl.hidden = true;
+  });
+  function setOrientation(next){
+    if (state.orientation === next) return;
+    pushHistory();
+    state.orientation = next;
+    orientHintDismissedFor = "";
+    render(); save();
+    toast(next === "landscape"
+      ? "A4横に切り替えました"
+      : "A4縦に切り替えました");
+  }
+  orientPortraitBtn.addEventListener("click", function(){ setOrientation("portrait"); });
+  orientLandscapeBtn.addEventListener("click", function(){ setOrientation("landscape"); });
+
   /* ---------------- view toggle / title ---------------- */
   var viewWhole = document.getElementById("viewWhole");
   var viewReadable = document.getElementById("viewReadable");
@@ -3740,8 +4610,12 @@
 
   var resizeTimer = null;
   window.addEventListener("resize", function(){
+    updateOrientHint();
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(render, 160);
+  });
+  window.addEventListener("orientationchange", function(){
+    setTimeout(function(){ updateOrientHint(); render(); }, 120);
   });
 
   load();

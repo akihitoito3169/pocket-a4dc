@@ -205,10 +205,36 @@
   .blk-list-item::before{content:"・"; font-weight:700;}
   .blk-list-item.cont::before{content:""; }
   .blk-list-item.cont{text-indent:0;}
-  /* URL in the text + its auto-QR number, e.g. https://example.com/ ←①
+  /* URL in the text + its auto-QR number, drawn as a long thick arrow
+     into a circled-number badge: https://example.com/ ←━━━━①
+     (plain-text/share form: ←ーーーーーー①). The shaft is a drawn bar,
+     not typed dashes, so it stays one unbroken line at any font size
+     and in print. The whole marker is nowrap so it never splits across
+     lines; it moves to the next line as one piece instead.
      The number is display-only; it is never part of the typed text. */
   .url-ref{overflow-wrap:anywhere;}
-  .url-num{color:#0b6e63; font-weight:800; white-space:nowrap; margin-left:.08em;}
+  .url-num{
+    display:inline-flex; align-items:center; gap:.16em;
+    margin-left:.24em; color:#0b6e63; font-weight:900; line-height:1;
+    white-space:nowrap; vertical-align:-.2em;
+  }
+  .url-arrow{display:inline-flex; align-items:center; flex:none;}
+  .url-arrow-head{font-size:1.25em; line-height:1;}
+  .url-arrow-shaft{
+    width:2.35em; height:.15em; min-height:2px; margin-left:-.1em;
+    background:currentColor; border-radius:999px;
+  }
+  /* Same badge on the text marker and on the end-of-document QR label,
+     so ① here and ①のQR there match at a glance. */
+  .url-badge, .qr-auto-badge{
+    display:inline-flex; align-items:center; justify-content:center; flex:none;
+    min-width:1.42em; height:1.42em; padding:0 .14em;
+    border:.12em solid #0b6e63; border-radius:999px;
+    background:#dff2ee; color:#064e45; font-weight:900; line-height:1;
+  }
+  .url-badge{font-size:1.08em;}
+  .qr-label.auto{color:#064e45; font-weight:900;}
+  .qr-auto-badge{font-size:1.12em; margin-right:.18em; vertical-align:-.34em;}
   /* heading above the auto-generated QR codes at the end of the document */
   .autoqr-head-wrap{padding-bottom:2.4cqw;}
   .blk-autoqr-head{
@@ -945,7 +971,7 @@
   <button class="tb-btn primary" id="exitPrintBtn" type="button">編集に戻る</button>
 </div>
 
-<p class="hint"><b>ブロックをタップ</b>すると大きく編集できます。文字は左寄せ・中央・右寄せ・均等割付に切り替えられます。文章・表・画像・QRコードは上から順に積み上がるので重なって崩れず、順番はブロック右上の<b>ドラッグ用ボタンを引っ張って</b>入れ替えられます。画像は「＋画像」からファイル選択・カメラ撮影で貼れて、画像の上の<b>＋−</b>で大きさを調整できます。文章の中に<b>URLを書くと、文書の最後に「①のQR」「②のQR」と注釈付きでQRコードが自動で並び</b>、URLの直後にも<b>←①</b>のような番号が付きます。名前付きのQRを好きな場所に貼りたい時は「＋QRコード」を使ってください。用紙の向きは<b>「A4縦／A4横」ボタン</b>で切り替えられます。横の文書はスマホを横向きにすると大きく見えます。</p>
+<p class="hint"><b>ブロックをタップ</b>すると大きく編集できます。文字は左寄せ・中央・右寄せ・均等割付に切り替えられます。文章・表・画像・QRコードは上から順に積み上がるので重なって崩れず、順番はブロック右上の<b>ドラッグ用ボタンを引っ張って</b>入れ替えられます。画像は「＋画像」からファイル選択・カメラ撮影で貼れて、画像の上の<b>＋−</b>で大きさを調整できます。文章の中に<b>URLを書くと、文書の最後に「①のQR」「②のQR」と注釈付きでQRコードが自動で並び</b>、URLの直後にも<b>←ーーーーーー①</b>のような番号が付きます。名前付きのQRを好きな場所に貼りたい時は「＋QRコード」を使ってください。用紙の向きは<b>「A4縦／A4横」ボタン</b>で切り替えられます。横の文書はスマホを横向きにすると大きく見えます。</p>
 
 <main class="pages" id="pages" aria-label="文書ページ"></main>
 
@@ -1217,8 +1243,11 @@
     } else {
       code = '<div class="qr-placeholder">URLを確認して<br>ください</div>';
     }
+    var labelHTML = item.autoNum
+      ? '<span class="qr-auto-badge">' + circledNumber(item.autoNum) + "</span>のQR"
+      : esc(label);
     return '<div class="qr-item" style="width:' + pct + '%">' + code +
-      '<div class="qr-label">' + esc(label) + "</div>" +
+      '<div class="qr-label' + (item.autoNum ? " auto" : "") + '">' + labelHTML + "</div>" +
       (content ? '<div class="qr-url">' + esc(content) + "</div>" : "") +
       "</div>";
   }
@@ -1230,7 +1259,8 @@
   /* ---------------- auto QR codes from URLs in the text ----------------
      The whole document (headings, text, list items, table cells) is
      scanned for URLs. Each distinct URL gets a number: the URL in the
-     text is followed by a display-only "←①", and the codes are gathered
+     text is followed by a display-only long-arrow marker "←ーーーーーー①"
+     (drawn as a thick shaft into a number badge), and the codes are gathered
      at the very end of the document labelled "①のQR", "②のQR", ...
      Nothing is stored: the section is derived on every render, so adding
      or deleting a URL in the text updates it automatically, and the
@@ -1360,7 +1390,8 @@
     autoQrByKey = found.byKey;
     return autoQrEntries;
   }
-  // Text with "←①" after each numbered URL (HTML / plain variants).
+  // Text with a long-arrow marker "←ーーーーーー①" after each numbered
+  // URL (HTML / plain variants).
   function annotateUrlHTML(text){
     var str = String(text == null ? "" : text);
     var matches = findUrlMatches(str);
@@ -1372,8 +1403,9 @@
       if (entry){
         var mark = circledNumber(entry.num);
         html += '<span class="url-ref">' + esc(match.raw) +
-          '<span class="url-num" title="文書の最後の' + mark + 'のQR">←' + mark +
-          "</span></span>";
+          '<span class="url-num" title="文書の最後の' + mark + 'のQR" aria-label="文書の最後の' + mark + 'のQR">' +
+          '<span class="url-arrow" aria-hidden="true"><span class="url-arrow-head">←</span><span class="url-arrow-shaft"></span></span>' +
+          '<span class="url-badge" aria-hidden="true">' + mark + "</span></span></span>";
       } else {
         html += esc(match.raw);
       }
@@ -1389,7 +1421,7 @@
     matches.forEach(function(match){
       out += str.slice(pos, match.start) + match.raw;
       var entry = autoQrByKey[match.key];
-      if (entry) out += "←" + circledNumber(entry.num);
+      if (entry) out += "←ーーーーーー" + circledNumber(entry.num);
       pos = match.end;
     });
     return out + str.slice(pos);
@@ -1407,7 +1439,7 @@
       id:"__auto_qr__", type:"qr", align:"center",
       qrPct:autoQrPct(autoQrEntries.length),
       items:autoQrEntries.map(function(entry){
-        return { label:circledNumber(entry.num) + "のQR", url:entry.url };
+        return { label:circledNumber(entry.num) + "のQR", url:entry.url, autoNum:entry.num };
       })
     };
   }
@@ -1419,7 +1451,7 @@
     showModal(
       "<h2>リンクのQRコード（自動生成）</h2>" +
       "<p>文章の中に書かれたURLを見つけて、文書の最後にQRコードを自動で並べています。" +
-      "URLの直後の<b>←①</b>のような番号が、ここの<b>①のQR</b>と対応します。" +
+      "URLの直後の<b>←ーーーーーー①</b>のような番号が、ここの<b>①のQR</b>と対応します。" +
       "番号は自動表示で、入力した文章には含まれていません。</p>" +
       "<ul>" + list + "</ul>" +
       "<p>URLを文章から消すと、そのQRコードも消えます。同じURLが複数回出てきてもQRコードは1つです。" +
@@ -2338,7 +2370,7 @@
       if (measureOne(trial) <= availH){ best = mid; lo = mid+1; } else hi = mid-1;
     }
     if (best >= text.length) return [f];
-    // Do not cut inside a URL: the halves would lose their ←① number.
+    // Do not cut inside a URL: the halves would lose their ←ーーーーーー① number.
     var spans = findUrlMatches(text);
     for (var si=0; si<spans.length; si++){
       if (best > spans[si].start && best < spans[si].end){
@@ -3637,7 +3669,7 @@
       '<div class="tool-label">文字の配置</div>' +
       '<div class="align-seg" role="group" aria-label="文字の配置">'+alignSeg+"</div>" +
       '<p class="field-note">'+note+
-      "URLを書くと、文書の最後に「①のQR」のような注釈付きでQRコードが自動で並び、URLの直後に←①のような番号が表示されます（番号は入力した文字ではありません）。</p>" +
+      "URLを書くと、文書の最後に「①のQR」のような注釈付きでQRコードが自動で並び、URLの直後に←ーーーーーー①のような番号が表示されます（番号は入力した文字ではありません）。</p>" +
       commonToolsHTML(b);
 
     var ta = document.getElementById("editText");
@@ -4041,7 +4073,7 @@
         cellInfoHTML(b, evaluated) + "</span></div>" +
       gridHTML(b, evaluated, false) +
       '<div class="calc-actions" id="calcActions"></div>' +
-      '<p class="field-note">セルにURLを書くと、文書の最後に「①のQR」のような注釈付きでQRコードが自動で並び、URLの直後に←①のような番号が表示されます。</p>' +
+      '<p class="field-note">セルにURLを書くと、文書の最後に「①のQR」のような注釈付きでQRコードが自動で並び、URLの直後に←ーーーーーー①のような番号が表示されます。</p>' +
       '<p class="field-note">計算は式を書かずに作れます。結果を入れたいセルをタップして選び、上のボタンから関数（合計／＋／－／×／÷）と対象セルをタップで選んでください。元のセルの数字が変われば結果も自動で計算し直します。計算が入ったセルは色付きで、タップすると内容の確認・変更・解除ができます。</p>' +
       '<div class="tool-label">リストから入れる</div>' +
       '<button type="button" class="import-open-btn" id="importOpenBtn">' +
@@ -4413,7 +4445,7 @@
       "<li>文章・表・画像・QRコードのブロックは<b>上から順に積む</b>だけ。自由配置をしないので、重なったり崩れたりしません。順番はブロック右上の<b>ドラッグ用ボタンを引っ張る</b>か、編集画面の「上へ／下へ」で入れ替えます。</li>" +
       "<li>文字の配置は、見出し・本文・箇条書きごとに<b>左寄せ／中央／右寄せ／均等割付</b>をボタンで切り替えられます。印刷にもそのまま反映されます。</li>" +
       "<li>画像は「＋画像」から<b>ファイル選択</b>または<b>カメラ撮影</b>で貼れます。最初は用紙幅いっぱいで、画像の上の<b>＋−ボタン</b>で縦横比そのまま拡大・縮小、横の位置は左寄せ・中央・右寄せから選べます。大きな写真は保存容量のため自動で縮小・圧縮されます。</li>" +
-      "<li>文章の中に<b>URLを書くだけで、文書の最後にQRコードが自動で並びます</b>。見出し・本文・箇条書き・表のセルが対象で、各QRには<b>「①のQR」「②のQR」</b>と注釈が付き、文章側のURLの直後にも<b>←①</b>のような番号が表示されるので、どのQRがどのURLか分かります。番号は自動表示で、入力した文章には含まれません（編集画面では元の文章のままです）。同じURLが複数回出てきてもQRコードは1つで、URLを消すとQRコードも消えます。印刷・PDF・共有テキストにも反映されます。長すぎるURL（213バイト超）はQRコードにできないので、短縮URLを使ってください。</li>" +
+      "<li>文章の中に<b>URLを書くだけで、文書の最後にQRコードが自動で並びます</b>。見出し・本文・箇条書き・表のセルが対象で、各QRには<b>「①のQR」「②のQR」</b>と注釈が付き、文章側のURLの直後にも<b>←ーーーーーー①</b>のような番号が表示されるので、どのQRがどのURLか分かります。番号は自動表示で、入力した文章には含まれません（編集画面では元の文章のままです）。同じURLが複数回出てきてもQRコードは1つで、URLを消すとQRコードも消えます。印刷・PDF・共有テキストにも反映されます。長すぎるURL（213バイト超）はQRコードにできないので、短縮URLを使ってください。</li>" +
       "<li>名前付きのQRコードを好きな場所に貼りたい時は「＋QRコード」を使います。名前とURLを入力するとQRコードが自動で作られ、各QRの下に<b>名前とURL</b>が表示されるので、どのQRがどのURLか分かります。「＋ URLを追加して横に並べる」や、QRの直後でもう一度「＋QRコード」を押すと複数のQRが横に並び、個数に合わせて自動で縮小します（4個までは横1列、5個以上は次の行へ折り返し）。大きさは編集画面の<b>＋−</b>で、横並びが崩れる手前まで大きくでき、横の位置は左寄せ・中央・右寄せで調整できます。上下に分かれたQRは、編集画面の「隣のQRコードと横に並べる」でまとめ直せます。QRコードはアプリの中で作るのでオフラインでも作れて、印刷・PDFにも入ります。長すぎるURL（213バイト超）はQRコードにできないので、短縮URLを使ってください。</li>" +
       "<li>表の計算は<b>式を書きません</b>。結果を入れたいセルをタップして選び、「計算を入れる」から関数（<b>合計／＋／－／×／÷</b>）を選んで、対象セルをタップするだけです。合計は複数セル、＋－×÷はセルとセルの計算です。</li>" +
       "<li>計算が入ったセルは色付きで表示されます。タップすると内容（例：合計（A2〜A4））を確認でき、変更・解除もできます。元のセルの数字が変われば、結果も自動で計算し直します。</li>" +
